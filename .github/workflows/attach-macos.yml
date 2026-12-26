@@ -1,0 +1,37 @@
+# Puts the macOS disk images that a "build" run made into a release that exists. By hand: Actions > attach-macos > Run
+# workflow, with the number of the run (the last part of its address) and the release's tag.
+name: attach-macos
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Number of the build run
+        required: true
+      tag:
+        description: Release
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - run: |
+          # only from our own pushes, never from someone's pull request
+          from="$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq '.event + " " + .head_repository.full_name + " " + .path')"
+          [ "$from" = "push $GH_REPO .github/workflows/build.yml" ] || { echo "not a build of ours: $from" >&2; exit 1; }
+          mkdir files
+          for name in macos-15 macos-15-intel; do
+            gh run download "$RUN" --name "$name" --dir files || echo "no $name in that run"
+          done
+          cd files
+          ls Jellywheel-"${TAG#v}"-*.dmg
+          sha256sum -c ./*.sha256
+          gh release upload "$TAG" --clobber ./*
