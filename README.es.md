@@ -64,9 +64,10 @@ de abrirlo.
 
 ### macOS
 
-**Todavía no hay descarga.** El código para Mac está escrito, para Apple Silicon e Intel, pero no se ha construido ni probado
-en un Mac. Para saber cuándo sale, oprime **Watch → Custom → Releases** arriba en esta página. Si tienes un Mac y quieres
-ayudar, `packaging/macos/build.sh` la construye y dice qué necesita.
+**Todavía no hay descarga.** El código para Mac está escrito, pero no se ha construido ni probado en uno. Será para
+Apple Silicon (M1 o posterior): las bibliotecas que necesita ya no se hacen para los Mac Intel. Para saber cuándo sale,
+oprime **Watch → Custom → Releases** arriba en esta página. Si tienes un Mac y quieres ayudar,
+`packaging/macos/build.sh` la construye y dice qué necesita.
 
 Cuando salga, tampoco estará firmada:
 

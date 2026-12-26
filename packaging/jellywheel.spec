@@ -9,6 +9,7 @@ packaging/windows/build.sh or packaging/macos/build.sh, which first leave in bui
     build/licenses/    the licenses of what goes inside
 """
 import os
+import platform
 import sys
 
 from PyInstaller.utils.hooks import collect_submodules
@@ -51,6 +52,8 @@ if MAC:
            bundle_identifier="io.github.techthropic.Jellywheel", version=VERSION,
            info_plist={
                "CFBundleShortVersionString": VERSION,
+               # (Homebrew's libraries are made for the macOS it runs on)
+               "LSMinimumSystemVersion": platform.mac_ver()[0].split(".")[0] + ".0",
                "NSHighResolutionCapable": True,
                "NSHumanReadableCopyright": "© 2026 Techthropic. GPL-3.0-or-later",
                "NSRemovableVolumesUsageDescription": "Jellywheel copies your music to the player you plug in.",

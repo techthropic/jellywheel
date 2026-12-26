@@ -63,9 +63,10 @@ opening it.
 
 ### macOS
 
-**There's no download yet.** The code for the Mac is written, for Apple Silicon and Intel, but it hasn't been built or tried
-on a Mac. To know when it comes out, press **Watch → Custom → Releases** at the top of this page. If you have a Mac and want
-to help, `packaging/macos/build.sh` builds it and lists what it needs.
+**There's no download yet.** The code for the Mac is written, but it hasn't been built or tried on one. It will be for
+Apple Silicon (M1 or later): the libraries it needs are no longer made for Intel Macs. To know when it comes out, press
+**Watch → Custom → Releases** at the top of this page. If you have a Mac and want to help, `packaging/macos/build.sh`
+builds it and lists what it needs.
 
 When it's out, it won't be signed either:
 

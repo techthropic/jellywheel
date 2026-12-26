@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Techthropic
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Builds dist/Jellywheel-<version>-<arch>.dmg, for the kind of Mac it runs on. With Homebrew:
+# Builds dist/Jellywheel-<version>-<arch>.dmg, for Macs with Apple Silicon and the macOS it runs on, or newer. With Homebrew:
 #
 #   brew install gtk4 libadwaita pygobject3 adwaita-icon-theme ffmpeg librsvg gettext
 #   "$(brew --prefix)/bin/python3" -m venv --system-site-packages .venv && . .venv/bin/activate
@@ -47,6 +47,7 @@ name="Jellywheel-$version-$(uname -m)"
 mkdir build/dmg
 cp -R dist/Jellywheel.app build/dmg/
 ln -s /Applications build/dmg/Applications
-hdiutil create -quiet -volname Jellywheel -srcfolder build/dmg -fs HFS+ -format UDZO "dist/$name.dmg"
+. packaging/macos/retry.sh
+retry hdiutil create -ov -volname Jellywheel -srcfolder build/dmg -fs HFS+ -format UDZO "dist/$name.dmg"
 (cd dist && shasum -a 256 "$name.dmg" | tee "$name.dmg.sha256")
 du -sh dist/Jellywheel.app "dist/$name.dmg"

@@ -9,7 +9,6 @@ body:
       options:
         - Windows
         - macOS, Apple Silicon (M1 or later / o posterior)
-        - macOS, Intel
         - Linux
     validations:
       required: true
