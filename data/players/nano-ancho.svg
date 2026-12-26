@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128">
+  <!-- Jellywheel: silueta original (reproductor bajo y ancho, plantilla «nano-ancho»).
+       Los colores #ff0001…#ff0006 los reemplaza el programa según el modelo. -->
+  <defs>
+    <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="recorte-pantalla">
+      <rect x="14.62" y="14.83" width="66.76" height="50.15" rx="1.8"/>
+    </clipPath>
+  </defs>
+  <rect x="5" y="6.61" width="86" height="114.78" rx="13.15" fill="#ff0001"/>
+  <rect x="6.6" y="8.21" width="82.8" height="111.58" rx="11.55" fill="#ff0002"/>
+  <rect x="6.6" y="8.21" width="82.8" height="111.58" rx="11.55" fill="url(#luz)"/>
+  <rect x="14.02" y="14.23" width="67.96" height="51.35" rx="2.3" fill="#000000" opacity="0.12"/>
+  <rect x="14.62" y="14.83" width="66.76" height="50.15" rx="1.8" fill="#ff0005"/>
+  <path d="M49.34,14.83 H81.38 V60.97 Z" fill="#ffffff" opacity="0.07" clip-path="url(#recorte-pantalla)"/>
+  <circle cx="48" cy="92.12" r="22.7" fill="#000000" opacity="0.07"/>
+  <circle cx="48" cy="92.12" r="22.2" fill="#ff0003"/>
+  <circle cx="48" cy="92.12" r="8.72" fill="#000000" opacity="0.08"/>
+  <circle cx="48" cy="92.12" r="8.22" fill="#ff0004"/>
+  <g fill="#ff0006">
+    <rect x="41.82" y="75.91" width="12.36" height="2" rx="1"/>
+    <path d="M59,89.74 L62.57,92.12 L59,94.49 Z M62.57,89.74 L66.13,92.12 L62.57,94.49 Z M66.13,89.74 h1.31 v4.75 h-1.31 Z M37,89.74 L33.43,92.12 L37,94.49 Z M33.43,89.74 L29.87,92.12 L33.43,94.49 Z M29.87,89.74 h-1.31 v4.75 h1.31 Z M43.49,104.95 L47.05,107.33 L43.49,109.7 Z M48.24,104.95 h1.31 v4.75 h-1.31 Z M50.61,104.95 h1.31 v4.75 h-1.31 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,524 @@
+{
+  "video": {
+    "black": {
+      "carcasa": "#a3a7ac",
+      "frente": "#1e1f22",
+      "rueda": "#303236",
+      "centro": "#1e1f22",
+      "pantalla": "#3a4450",
+      "marcas": "#8b8f95"
+    },
+    "white": {
+      "carcasa": "#b4b8bd",
+      "frente": "#f7f7f5",
+      "rueda": "#e3e4e6",
+      "centro": "#fafaf8",
+      "pantalla": "#262b31",
+      "marcas": "#a3a6ab"
+    },
+    "u2": {
+      "carcasa": "#a3a7ac",
+      "frente": "#1e1f22",
+      "rueda": "#b3262d",
+      "centro": "#1e1f22",
+      "pantalla": "#3a4450",
+      "marcas": "#2a0f11"
+    },
+    "default": {
+      "carcasa": "#a9aeb4",
+      "frente": "#e6e8eb",
+      "rueda": "#d0d3d7",
+      "centro": "#eceef0",
+      "pantalla": "#3b4550",
+      "marcas": "#8e949b"
+    },
+    "silver": {
+      "carcasa": "#b0b4b9",
+      "frente": "#d3d6da",
+      "rueda": "#f2f2f1",
+      "centro": "#d3d6da",
+      "pantalla": "#262b31",
+      "marcas": "#a6a9ae"
+    }
+  },
+  "rueda-grande": {
+    "white": {
+      "carcasa": "#b4b8bd",
+      "frente": "#f7f7f5",
+      "rueda": "#e6e7e9",
+      "centro": "#fafaf8",
+      "pantalla": "#9ba6a9",
+      "marcas": "#a3a6ab"
+    },
+    "u2": {
+      "carcasa": "#a3a7ac",
+      "frente": "#1e1f22",
+      "rueda": "#b3262d",
+      "centro": "#1e1f22",
+      "pantalla": "#7f8a8f",
+      "marcas": "#2a0f11"
+    },
+    "default": {
+      "carcasa": "#b4b8bd",
+      "frente": "#f7f7f5",
+      "rueda": "#e6e7e9",
+      "centro": "#fafaf8",
+      "pantalla": "#9ba6a9",
+      "marcas": "#a3a6ab"
+    }
+  },
+  "mini": {
+    "silver": {
+      "carcasa": "#b6b8ba",
+      "frente": "#e4e6e9",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#9ba6a9",
+      "marcas": "#9b9ea2"
+    },
+    "blue": {
+      "carcasa": "#7694b5",
+      "frente": "#94b9e2",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#9ba6a9",
+      "marcas": "#75889e"
+    },
+    "pink": {
+      "carcasa": "#be91a5",
+      "frente": "#eeb5ce",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#9ba6a9",
+      "marcas": "#9f8795"
+    },
+    "green": {
+      "carcasa": "#8aaa78",
+      "frente": "#acd596",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#9ba6a9",
+      "marcas": "#80967b"
+    },
+    "gold": {
+      "carcasa": "#b8a988",
+      "frente": "#e6d3aa",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#9ba6a9",
+      "marcas": "#9c9484"
+    },
+    "default": {
+      "carcasa": "#a9aeb4",
+      "frente": "#e6e8eb",
+      "rueda": "#d0d3d7",
+      "centro": "#eceef0",
+      "pantalla": "#9ba6a9",
+      "marcas": "#8e949b"
+    }
+  },
+  "nano-delgado": {
+    "white": {
+      "carcasa": "#b4b8bd",
+      "frente": "#f7f7f5",
+      "rueda": "#e3e4e6",
+      "centro": "#fafaf8",
+      "pantalla": "#262b31",
+      "marcas": "#a3a6ab"
+    },
+    "black": {
+      "carcasa": "#7d8187",
+      "frente": "#232428",
+      "rueda": "#2e2f33",
+      "centro": "#232428",
+      "pantalla": "#3a4450",
+      "marcas": "#8b8f95"
+    },
+    "silver": {
+      "carcasa": "#aeb1b3",
+      "frente": "#dadde0",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#96999d"
+    },
+    "blue": {
+      "carcasa": "#567eac",
+      "frente": "#6b9ed7",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#627c99"
+    },
+    "green": {
+      "carcasa": "#709e58",
+      "frente": "#8cc56e",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#728e68"
+    },
+    "pink": {
+      "carcasa": "#ba7a96",
+      "frente": "#e898bb",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#9c798c"
+    },
+    "red": {
+      "carcasa": "#9e3b40",
+      "frente": "#c64a50",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#8d555a"
+    },
+    "default": {
+      "carcasa": "#a9aeb4",
+      "frente": "#e6e8eb",
+      "rueda": "#d0d3d7",
+      "centro": "#eceef0",
+      "pantalla": "#3b4550",
+      "marcas": "#8e949b"
+    }
+  },
+  "nano-ancho": {
+    "black": {
+      "carcasa": "#a3a7ac",
+      "frente": "#232428",
+      "rueda": "#2e2f33",
+      "centro": "#232428",
+      "pantalla": "#3a4450",
+      "marcas": "#8b8f95"
+    },
+    "silver": {
+      "carcasa": "#aeb2b7",
+      "frente": "#dcdfe2",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#979a9e"
+    },
+    "blue": {
+      "carcasa": "#aeb2b7",
+      "frente": "#74a3da",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#677e9a"
+    },
+    "green": {
+      "carcasa": "#aeb2b7",
+      "frente": "#92c976",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#74906c"
+    },
+    "red": {
+      "carcasa": "#aeb2b7",
+      "frente": "#c9545a",
+      "rueda": "#eceeef",
+      "centro": "#f6f6f5",
+      "pantalla": "#262b31",
+      "marcas": "#8e595e"
+    },
+    "default": {
+      "carcasa": "#a9aeb4",
+      "frente": "#e6e8eb",
+      "rueda": "#d0d3d7",
+      "centro": "#eceef0",
+      "pantalla": "#3b4550",
+      "marcas": "#8e949b"
+    }
+  },
+  "nano-alto": {
+    "black": {
+      "carcasa": "#5a5d62",
+      "frente": "#232428",
+      "rueda": "#2e2f33",
+      "centro": "#232428",
+      "pantalla": "#3a4450",
+      "marcas": "#8b8f95"
+    },
+    "silver": {
+      "carcasa": "#adafb2",
+      "frente": "#d8dbdf",
+      "rueda": "#f3f4f5",
+      "centro": "#f9fafa",
+      "pantalla": "#262b31",
+      "marcas": "#9c9ea1"
+    },
+    "blue": {
+      "carcasa": "#4f7aaa",
+      "frente": "#6398d5",
+      "rueda": "#d0e0f2",
+      "centro": "#e8f0f9",
+      "pantalla": "#262b31",
+      "marcas": "#476d99"
+    },
+    "green": {
+      "carcasa": "#6a9b52",
+      "frente": "#85c266",
+      "rueda": "#daedd1",
+      "centro": "#edf6e8",
+      "pantalla": "#262b31",
+      "marcas": "#608c49"
+    },
+    "orange": {
+      "carcasa": "#be733a",
+      "frente": "#ed9048",
+      "rueda": "#fadec8",
+      "centro": "#fceee4",
+      "pantalla": "#262b31",
+      "marcas": "#ab6834"
+    },
+    "pink": {
+      "carcasa": "#b87692",
+      "frente": "#e693b7",
+      "rueda": "#f8dfe9",
+      "centro": "#fbeff4",
+      "pantalla": "#262b31",
+      "marcas": "#a66a84"
+    },
+    "purple": {
+      "carcasa": "#7f619f",
+      "frente": "#9f79c7",
+      "rueda": "#e2d7ee",
+      "centro": "#f1ebf7",
+      "pantalla": "#262b31",
+      "marcas": "#72578f"
+    },
+    "red": {
+      "carcasa": "#9c3339",
+      "frente": "#c34047",
+      "rueda": "#edc6c8",
+      "centro": "#f6e2e3",
+      "pantalla": "#262b31",
+      "marcas": "#8c2e33"
+    },
+    "yellow": {
+      "carcasa": "#c0a746",
+      "frente": "#f0d158",
+      "rueda": "#faf1cd",
+      "centro": "#fdf8e6",
+      "pantalla": "#262b31",
+      "marcas": "#ad963f"
+    },
+    "default": {
+      "carcasa": "#a9aeb4",
+      "frente": "#e6e8eb",
+      "rueda": "#d0d3d7",
+      "centro": "#eceef0",
+      "pantalla": "#3b4550",
+      "marcas": "#8e949b"
+    }
+  },
+  "nano-cuadrado": {
+    "silver": {
+      "carcasa": "#d8dbdf",
+      "frente": "#1b1c1f",
+      "rueda": "#bec1c4",
+      "centro": "#bec1c4",
+      "pantalla": "#2c3542",
+      "marcas": "#bec1c4"
+    },
+    "blue": {
+      "carcasa": "#6398d5",
+      "frente": "#1b1c1f",
+      "rueda": "#5786bb",
+      "centro": "#5786bb",
+      "pantalla": "#2c3542",
+      "marcas": "#5786bb"
+    },
+    "green": {
+      "carcasa": "#85c266",
+      "frente": "#1b1c1f",
+      "rueda": "#75ab5a",
+      "centro": "#75ab5a",
+      "pantalla": "#2c3542",
+      "marcas": "#75ab5a"
+    },
+    "orange": {
+      "carcasa": "#ed9048",
+      "frente": "#1b1c1f",
+      "rueda": "#d17f3f",
+      "centro": "#d17f3f",
+      "pantalla": "#2c3542",
+      "marcas": "#d17f3f"
+    },
+    "pink": {
+      "carcasa": "#e693b7",
+      "frente": "#1b1c1f",
+      "rueda": "#ca81a1",
+      "centro": "#ca81a1",
+      "pantalla": "#2c3542",
+      "marcas": "#ca81a1"
+    },
+    "red": {
+      "carcasa": "#c34047",
+      "frente": "#1b1c1f",
+      "rueda": "#ac383e",
+      "centro": "#ac383e",
+      "pantalla": "#2c3542",
+      "marcas": "#ac383e"
+    },
+    "black": {
+      "carcasa": "#55585e",
+      "frente": "#1b1c1f",
+      "rueda": "#4b4d53",
+      "centro": "#4b4d53",
+      "pantalla": "#2c3542",
+      "marcas": "#4b4d53"
+    },
+    "default": {
+      "carcasa": "#b9bdc2",
+      "frente": "#1b1c1f",
+      "rueda": "#a3a6ab",
+      "centro": "#a3a6ab",
+      "pantalla": "#2c3542",
+      "marcas": "#a3a6ab"
+    }
+  },
+  "shuffle-clip": {
+    "silver": {
+      "carcasa": "#aeb1b3",
+      "frente": "#dadde0",
+      "rueda": "#f4f5f6",
+      "centro": "#f9fafa",
+      "pantalla": "#dadde0",
+      "marcas": "#9d9fa1"
+    },
+    "pink": {
+      "carcasa": "#ba7a96",
+      "frente": "#e898bb",
+      "rueda": "#f8e0eb",
+      "centro": "#fcf0f5",
+      "pantalla": "#e898bb",
+      "marcas": "#a76d87"
+    },
+    "blue": {
+      "carcasa": "#567eac",
+      "frente": "#6b9ed7",
+      "rueda": "#d3e2f3",
+      "centro": "#e9f0f9",
+      "pantalla": "#6b9ed7",
+      "marcas": "#4d729b"
+    },
+    "green": {
+      "carcasa": "#709e58",
+      "frente": "#8cc56e",
+      "rueda": "#dceed4",
+      "centro": "#eef6e9",
+      "pantalla": "#8cc56e",
+      "marcas": "#658e4f"
+    },
+    "orange": {
+      "carcasa": "#be7841",
+      "frente": "#ee9651",
+      "rueda": "#fae0cb",
+      "centro": "#fcefe5",
+      "pantalla": "#ee9651",
+      "marcas": "#ab6c3a"
+    },
+    "purple": {
+      "carcasa": "#8366a2",
+      "frente": "#a480ca",
+      "rueda": "#e4d9ef",
+      "centro": "#f1ecf7",
+      "pantalla": "#a480ca",
+      "marcas": "#765c91"
+    },
+    "red": {
+      "carcasa": "#9e3b40",
+      "frente": "#c64a50",
+      "rueda": "#eec9ca",
+      "centro": "#f6e4e5",
+      "pantalla": "#c64a50",
+      "marcas": "#8f353a"
+    },
+    "gold": {
+      "carcasa": "#b09c6e",
+      "frente": "#dcc389",
+      "rueda": "#f4eddc",
+      "centro": "#faf6ed",
+      "pantalla": "#dcc389",
+      "marcas": "#9e8c63"
+    },
+    "default": {
+      "carcasa": "#a9aeb4",
+      "frente": "#e6e8eb",
+      "rueda": "#d0d3d7",
+      "centro": "#eceef0",
+      "pantalla": "#e6e8eb",
+      "marcas": "#8e949b"
+    }
+  },
+  "shuffle-barra": {
+    "white": {
+      "carcasa": "#c4c7cb",
+      "frente": "#f7f7f5",
+      "rueda": "#e3e4e6",
+      "centro": "#f3f3f1",
+      "pantalla": "#f7f7f5",
+      "marcas": "#a3a6ab"
+    },
+    "default": {
+      "carcasa": "#c4c7cb",
+      "frente": "#f7f7f5",
+      "rueda": "#e3e4e6",
+      "centro": "#f3f3f1",
+      "pantalla": "#f7f7f5",
+      "marcas": "#a3a6ab"
+    },
+    "black": {
+      "carcasa": "#55585e",
+      "frente": "#2b2c30",
+      "rueda": "#2b2c30",
+      "centro": "#2b2c30",
+      "pantalla": "#2b2c30",
+      "marcas": "#2b2c30"
+    },
+    "blue": {
+      "carcasa": "#567eac",
+      "frente": "#6b9ed7",
+      "rueda": "#6b9ed7",
+      "centro": "#6b9ed7",
+      "pantalla": "#6b9ed7",
+      "marcas": "#6b9ed7"
+    },
+    "green": {
+      "carcasa": "#709e58",
+      "frente": "#8cc56e",
+      "rueda": "#8cc56e",
+      "centro": "#8cc56e",
+      "pantalla": "#8cc56e",
+      "marcas": "#8cc56e"
+    },
+    "pink": {
+      "carcasa": "#ba7a96",
+      "frente": "#e898bb",
+      "rueda": "#e898bb",
+      "centro": "#e898bb",
+      "pantalla": "#e898bb",
+      "marcas": "#e898bb"
+    },
+    "silver": {
+      "carcasa": "#aeb1b3",
+      "frente": "#dadde0",
+      "rueda": "#dadde0",
+      "centro": "#dadde0",
+      "pantalla": "#dadde0",
+      "marcas": "#dadde0"
+    },
+    "stainless": {
+      "carcasa": "#979ba1",
+      "frente": "#c3c6ca",
+      "rueda": "#c3c6ca",
+      "centro": "#c3c6ca",
+      "pantalla": "#c3c6ca",
+      "marcas": "#c3c6ca"
+    }
+  }
+}

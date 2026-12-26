@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Template: install.sh fills in Jellywheel's folder and installs it as a systemd user service.
+[Unit]
+Description=Jellywheel: syncs music players from Jellyfin when they are plugged in
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Environment="PYTHONPATH=@JELLYWHEEL_DIR@"
+ExecStart=/usr/bin/env python3 -m jellywheel.tray
+Restart=on-failure
+RestartSec=10
+# 3 = music-sync is missing or not the one that comes with Jellywheel: restarting won't help (Jellywheel already said so in a notification)
+RestartPreventExitStatus=3
+# Stopping: the tray gets SIGTERM, tells music-sync to stop safely and waits for it (saving an iPod's database can
+# take minutes); only what's still running after the timeout is killed.
+KillMode=mixed
+TimeoutStopSec=15min
+
+[Install]
+WantedBy=graphical-session.target

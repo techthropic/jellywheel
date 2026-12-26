@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128">
+  <!-- Jellywheel: silueta original (reproductor de clip sin pantalla, plantilla «shuffle-clip»).
+       Los colores #ff0001…#ff0006 los reemplaza el programa según el modelo. -->
+  <defs>
+    <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="5" y="7.18" width="86" height="113.64" rx="10.75" fill="#ff0001"/>
+  <rect x="6.8" y="8.98" width="82.4" height="110.04" rx="8.95" fill="#ff0002"/>
+  <rect x="6.8" y="8.98" width="82.4" height="110.04" rx="8.95" fill="url(#luz)"/>
+  <circle cx="48" cy="64" r="32.75" fill="#000000" opacity="0.07"/>
+  <circle cx="48" cy="64" r="32.25" fill="#ff0003"/>
+  <circle cx="48" cy="64" r="12.02" fill="#000000" opacity="0.08"/>
+  <circle cx="48" cy="64" r="11.52" fill="#ff0004"/>
+  <g fill="#ff0006">
+    <rect x="42.36" y="40.64" width="11.28" height="2.96" rx="1.48"/>
+    <rect x="46.52" y="36.48" width="2.96" height="11.28" rx="1.48"/>
+    <rect x="42.36" y="84.4" width="11.28" height="2.96" rx="1.48"/>
+    <path d="M63.65,60.48 L68.93,64 L63.65,67.52 Z M68.93,60.48 L74.22,64 L68.93,67.52 Z M74.22,60.48 h1.94 v7.05 h-1.94 Z M32.35,60.48 L27.07,64 L32.35,67.52 Z M27.07,60.48 L21.78,64 L27.07,67.52 Z M21.78,60.48 h-1.94 v7.05 h1.94 Z M41.85,60.54 L47.03,64 L41.85,67.46 Z M48.76,60.54 h1.9 v6.91 h-1.9 Z M52.22,60.54 h1.9 v6.91 h-1.9 Z"/>
+  </g>
+</svg>

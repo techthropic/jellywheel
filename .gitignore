@@ -1,0 +1,7 @@
+# Made by install.sh
+locale/
+__pycache__/
+*.pyc
+# Made by packaging/
+/build/
+/dist/

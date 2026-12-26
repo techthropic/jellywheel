@@ -1,0 +1,82 @@
+name: Something went wrong / Algo falló
+description: It didn't work, or it did something you didn't expect. / No funcionó, o hizo algo que no esperabas.
+title: "[problem] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Spanish. If you don't know something, say so and go on.
+        *Escribe en inglés o en español. Si no sabes algo, dilo y sigue.*
+  - type: dropdown
+    id: system
+    attributes:
+      label: System / Sistema
+      options:
+        - Windows
+        - macOS, Apple Silicon (M1 or later / o posterior)
+        - macOS, Intel
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: System version / Versión del sistema
+      placeholder: Windows 11 24H2, macOS 15.5, Ubuntu 24.04 GNOME…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Jellywheel version / Versión de Jellywheel
+      description: "In the window's menu: About Jellywheel. / En el menú de la ventana: Acerca de Jellywheel."
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: iPod or player / iPod o reproductor
+      description: "On an iPod, the model number is under Settings → About. Leave out the serial number. / En un iPod, el número de modelo está en Ajustes → Acerca de. No pongas el número de serie."
+      placeholder: iPod Video 5th gen, 30 GB, MA146
+    validations:
+      required: true
+  - type: dropdown
+    id: firmware
+    attributes:
+      label: What runs on it / Qué sistema tiene
+      options:
+        - Apple's firmware / Firmware de Apple
+        - Rockbox
+        - Another one, or not an iPod / Otro, o no es un iPod
+        - I don't know / No sé
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where the music comes from / De dónde sale la música
+      options:
+        - Folders on this computer / Carpetas de este computador
+        - Jellyfin playlists / Listas de Jellyfin
+        - I didn't get that far / No llegué hasta ahí
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Qué pasó
+      description: "What you did, what you expected, and what you saw instead. Copy the exact message if there was one. / Qué hiciste, qué esperabas y qué viste. Copia el mensaje exacto si salió alguno."
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / Registro
+      description: |
+        In the window's menu: **Log**. Copy the part from the time it happened.
+        ⚠ **Read it first and remove what you don't want to publish**: this page is public, and the log can have names of songs, playlists and folders, and your Jellyfin server's address. Never paste the API key.
+
+        En el menú de la ventana: **Registro**. Copia la parte de cuando pasó.
+        ⚠ **Léelo antes y quita lo que no quieras publicar**: esta página es pública, y el registro puede traer nombres de canciones, listas y carpetas, y la dirección de tu servidor Jellyfin. Nunca pegues la API key.
+      render: text

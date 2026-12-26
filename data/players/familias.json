@@ -1,0 +1,22 @@
+{
+  "Regular (1st Gen.)": "rueda-grande",
+  "Regular (2nd Gen.)": "rueda-grande",
+  "Regular (3rd Gen.)": "rueda-grande",
+  "Regular (4th Gen.)": "rueda-grande",
+  "Mini (1st Gen.)": "mini",
+  "Mini (2nd Gen.)": "mini",
+  "Photo": "rueda-grande",
+  "Shuffle (1st Gen.)": "shuffle-barra",
+  "Shuffle (2nd Gen.)": "shuffle-clip",
+  "Shuffle (3rd Gen.)": "shuffle-barra",
+  "Shuffle (4th Gen.)": "shuffle-clip",
+  "Nano (1st Gen.)": "nano-delgado",
+  "Video (1st Gen.)": "video",
+  "Video (2nd Gen.)": "video",
+  "Nano (2nd Gen.)": "nano-delgado",
+  "Classic": "video",
+  "Nano Video (3rd Gen.)": "nano-ancho",
+  "Nano Video (4th Gen.)": "nano-alto",
+  "Nano with camera (5th Gen.)": "nano-alto",
+  "Nano touch (6th Gen.)": "nano-cuadrado"
+}

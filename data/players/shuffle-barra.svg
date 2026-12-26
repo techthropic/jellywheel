@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 128">
+  <!-- Jellywheel: silueta original (reproductor en forma de barra, plantilla «shuffle-barra»).
+       Los colores #ff0001…#ff0006 los reemplaza el programa según el modelo. -->
+  <defs>
+    <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="8.33" y="5" width="39.33" height="118" rx="6.29" fill="#ff0001"/>
+  <rect x="9.93" y="6.6" width="36.13" height="114.8" rx="4.69" fill="#ff0002"/>
+  <circle cx="28" cy="47.48" r="13.37" fill="#ff0003"/>
+  <circle cx="28" cy="47.48" r="4.72" fill="#ff0004"/>
+  <g fill="#ff0006">
+    <rect x="25.65" y="37.82" width="4.71" height="1.24" rx="0.62"/>
+    <rect x="27.38" y="36.08" width="1.24" height="4.71" rx="0.62"/>
+    <rect x="25.65" y="55.91" width="4.71" height="1.24" rx="0.62"/>
+    <path d="M34.44,46.01 L36.65,47.48 L34.44,48.95 Z M36.65,46.01 L38.86,47.48 L36.65,48.95 Z M38.86,46.01 h0.81 v2.94 h-0.81 Z M21.56,46.01 L19.35,47.48 L21.56,48.95 Z M19.35,46.01 L17.14,47.48 L19.35,48.95 Z M17.14,46.01 h-0.81 v2.94 h0.81 Z M25.48,46.06 L27.6,47.48 L25.48,48.9 Z M28.31,46.06 h0.78 v2.83 h-0.78 Z M29.73,46.06 h0.78 v2.83 h-0.78 Z"/>
+  </g>
+  <rect x="9.93" y="6.6" width="36.13" height="114.8" rx="4.69" fill="url(#luz)"/>
+</svg>

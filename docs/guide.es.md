@@ -1,0 +1,175 @@
+# Guía de Jellywheel
+
+[English](guide.md) · **Español** · [Volver al README](../README.es.md)
+
+- [Elegir la música](#elegir-la-música)
+- [Qué cambia en el reproductor](#qué-cambia-en-el-reproductor)
+- [Cómo calcula el espacio](#cómo-calcula-el-espacio)
+- [Detener, desconectar y expulsar](#detener-desconectar-y-expulsar)
+- [Videoclips](#videoclips)
+- [Problemas y soluciones](#problemas-y-soluciones)
+- [Dónde se guarda cada cosa](#dónde-se-guarda-cada-cosa)
+
+## Elegir la música
+
+Cada reproductor toma su música de un solo lugar a la vez: **Listas de Jellyfin** o **Carpetas de este computador** (en la
+ventana, bajo **De dónde sale la música**). Reproductores distintos pueden usar lugares distintos. Cambiarlo pide
+confirmación, porque la siguiente sincronización deja solo lo elegido en el lugar nuevo; lo que tenías elegido en el otro
+se guarda por si vuelves.
+
+### Desde carpetas
+
+Marcas artistas (las carpetas de arriba de tu carpeta de música), álbumes (las carpetas que tienen adentro) y las listas
+`.m3u` y `.m3u8` que haya en cualquier parte de ella.
+
+- Un artista o un álbum marcado incluye las canciones que le agregues después. Si desmarcas un álbum de un artista
+  marcado, los demás quedan marcados uno por uno, así que un álbum nuevo de ese artista no entra solo.
+- Una lista llega al reproductor como lista, en su orden y con sus canciones, aunque sus carpetas no estén marcadas. Las
+  canciones que nombra y no están en tu carpeta de música se saltan.
+- No sincroniza si una carpeta o una lista marcada ya no está o no tiene canciones (la ventana la muestra y ofrece
+  quitarla), o si saldría más de la mitad del reproductor porque falta la mayoría de los archivos marcados.
+
+### Desde Jellyfin
+
+Marcas listas y, si quieres, los favoritos de Jellyfin. **Todas las listas** incluye los favoritos y
+las que crees después.
+
+- **Los archivos se leen de este computador, no se descargan de Jellyfin.** La carpeta de la música tiene que tener las
+  mismas carpetas y nombres de archivo que la biblioteca de Jellyfin: así se reconoce cada canción. Puede ser una carpeta
+  local o una unidad de red.
+- Las reproducciones y los favoritos del iPod vuelven a Jellyfin en cada sincronización, y los de Jellyfin van al iPod.
+- No sincroniza si no se puede llegar a Jellyfin, o si se borró una lista elegida. La ventana muestra su nombre y ofrece
+  quitarla, o usar la nueva si creaste otra con el mismo nombre.
+- La API key se guarda en un archivo de este computador, sin cifrar. Jellyfin les da a estas llaves control total del
+  servidor: crea una solo para Jellywheel, para poder revocarla aparte.
+
+## Qué cambia en el reproductor
+
+- Las canciones que el reproductor puede tocar se copian tal cual. Las que no tienen pérdida (FLAC, ALAC) por lo general se
+  convierten a MP3 V0; la ventana muestra qué va a pasar en **Cómo se calcula**. Los archivos WMA no se copian, y te dice
+  cuántos son.
+- En un iPod, las canciones entran a la base de datos de Apple. Rockbox también las ve.
+- Si Rockbox lleva un registro de reproducciones, las que duraron al menos la mitad de la canción, o 4 minutos, se suman a
+  las del iPod, y el registro se vacía.
+- En un iPod se agregan cinco listas inteligentes, que él mismo mantiene al día y llevan nombres en inglés: Recently Added,
+  Most Played, Recently Played, Never Played y Not Heard in a While. Si tienes una con el mismo nombre, se queda como está.
+- Los archivos y las listas que tú copiaste al reproductor nunca se cambian ni se borran. Si uno se llama igual que una
+  canción o una lista que elijas, se usa el tuyo, y la vista previa lo dice.
+- **Las carátulas** salen de la carpeta del álbum (`cover`, `folder` o `front`, en `.jpg`, `.jpeg` o `.png`) o, si no hay,
+  de la imagen que trae la primera canción del álbum. Las imágenes que solo tiene Jellyfin no se usan.
+- Se agregan dos carpetas ocultas: `.musicsync` (la configuración y lo que se copió) y, si usas videos, `.jellywheel`.
+- Qué se borra está explicado en [el README](../README.es.md#antes-de-sincronizar-qué-borra).
+
+## Cómo calcula el espacio
+
+Los números son estimaciones (≈), hechas con las mismas cuentas que usa la sincronización:
+
+- una canción que se copia tal cual cuenta su archivo; una que se convierte, su duración a la tasa del MP3;
+- más su carátula, la de los menús del iPod y su parte de la base de datos;
+- una canción que está en dos listas cuenta una vez.
+
+**Espacio para la música** es el disco, menos una reserva (1 GB en un iPod), menos lo que no es música de Jellywheel. Se
+mide cuando el reproductor está conectado y se recuerda, así que puedes elegir con el reproductor desconectado.
+
+Si la música no cabe, no se cambia nada. **Con el reproductor casi lleno, un cambio puede pedir dos sincronizaciones**,
+porque las canciones nuevas se escriben antes de quitar las viejas: sincroniza una vez después de desmarcar, y otra después
+de marcar las nuevas.
+
+## Detener, desconectar y expulsar
+
+**Detener** termina la sincronización con cuidado. Lo copiado se queda, y la siguiente copia el resto.
+
+**No desconectes el iPod mientras se sincroniza.** Si pasa, conéctalo otra vez y sincroniza: sigue con lo que falta.
+Mientras sincroniza, Jellywheel le pide al computador que no se suspenda. En un portátil, no cierres la tapa: un Mac se
+suspende igual.
+
+Al terminar expulsa el reproductor, salvo que apagues **Expulsar al terminar**. En Rockbox, la pantalla de USB sigue hasta
+que desconectas el cable, aunque ya esté expulsado: cuando Jellywheel dice que se puede, desconéctalo.
+
+## Videoclips
+
+Solo para reproductores que toman su música de Jellyfin, y para iPods que reproducen video. La sección **Videos** está
+apagada hasta que enciendas **Copiar videos**. Marcas listas de video y, si quieres, los videos favoritos de algunas
+bibliotecas.
+
+- Después de la música, cada video se convierte a 320×240 y se copia a la carpeta `Music Videos` del reproductor. Ahí los
+  encuentra un firmware que reproduce videos desde carpetas, como [ProkBox5g](https://github.com/prokbox/prokbox5g) en el
+  iPod Video. **El firmware de Apple no los ve ahí.**
+- Con **También en el firmware de Apple**, van en cambio a la base de datos de Apple, y aparecen en Videos → Videos
+  musicales.
+- Los videos convertidos se guardan en el computador, hasta 5 GB, para no convertirlos otra vez.
+- Solo se quitan los videos que copió Jellywheel. Los que no caben se dejan por fuera.
+- A diferencia de las canciones, un video que no está en tus carpetas se descarga de Jellyfin.
+
+## Problemas y soluciones
+
+### El reproductor no aparece
+
+- Espera unos segundos y prueba con otro cable u otro puerto USB. La pantalla del iPod debe decir que está conectado.
+- Tiene que aparecer como disco en tu administrador de archivos. Si iTunes lo expulsa, abre iTunes, selecciona el iPod,
+  enciende **Habilitar uso como disco** («Enable disk use») y luego cierra iTunes.
+- **En Windows y Linux** no se puede usar un iPod formateado en un Mac (HFS+). Restaurarlo con iTunes en Windows le cambia
+  el formato y **borra todo lo que tiene**.
+- **En un Mac**, hay personas que reportan que las versiones recientes de macOS no montan los iPods viejos. Cuando agregas
+  el reproductor u oprimes Sincronizar ahora, Jellywheel intenta montarlo, y puede pedirte la contraseña de administrador
+  para hacerlo. Nunca la pide solo porque lo conectaste.
+
+### Pide el número de modelo del iPod
+
+El iPod classic y el nano de 3.ª y 4.ª generación pueden necesitarlo, porque su base de datos va firmada. El número está en
+el mismo iPod, en Ajustes → Acerca de (por ejemplo, MC297). Escríbelo en **Número de modelo del iPod**, en la página del
+reproductor: el campo aparece cuando el iPod no dice qué modelo es.
+
+### No sincroniza al conectarlo
+
+- El ícono de la bandeja tiene que estar corriendo: es el que sincroniza. Abrir la ventana lo enciende.
+- Revisa **Sincronizar al conectar** en ese reproductor.
+- En Windows y macOS, un reproductor cuya primera sincronización no ha terminado bien no se sincroniza solo: abre la
+  ventana, oprime **Sincronizar ahora** y acepta la vista previa.
+
+### La música del iPod quedó mal
+
+**Revisar el iPod**, en el menú del ícono, mira su base de datos y sus archivos sin cambiar nada. En el computador se
+guardan las últimas cinco copias distintas de su base de datos. Para verlas, y para devolver una, en Linux desde la carpeta
+de Jellywheel:
+
+```bash
+python3 -m jellywheel musicsync ipod-restore "nombre del iPod"
+python3 -m jellywheel musicsync ipod-restore "nombre del iPod" "nombre de la copia"
+```
+
+Esto devuelve la lista de las canciones, no las canciones. Después, sincroniza otra vez.
+
+### Reportar un problema
+
+Abre un [reporte](https://github.com/techthropic/jellywheel/issues/new/choose) y agrega el registro (**Registro**, en el
+menú de la ventana). Está en inglés, salvo algunos errores, que salen en el idioma de la ventana. **Léelo antes de compartirlo**: puede traer nombres de canciones, listas y
+carpetas, y la dirección de tu servidor.
+
+## Comprobar la descarga
+
+La página de versiones trae el SHA-256 de cada archivo. Calcula el de tu copia y compáralos: tienen que ser iguales.
+
+```powershell
+# Windows, en PowerShell, desde la carpeta de la descarga
+Get-FileHash .\Jellywheel-Setup-<version>.exe
+```
+
+```bash
+# macOS (todavía no sale), en Terminal, desde la carpeta de la descarga
+shasum -a 256 Jellywheel-<version>-arm64.dmg
+```
+
+## Dónde se guarda cada cosa
+
+Nada de esto se borra al desinstalar, para poder usarlo otra vez. **`music-sync` tiene la API key de Jellyfin.**
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Configuración de Jellywheel | `%APPDATA%\jellywheel` | `~/Library/Application Support/jellywheel` | `~/.config/jellywheel` |
+| Registro | `%LOCALAPPDATA%\jellywheel\state` | `~/Library/Application Support/jellywheel/state` | `~/.local/state/jellywheel` |
+| Carpeta de música, Jellyfin y API key | `%APPDATA%\music-sync` | `~/Library/Application Support/music-sync` | `~/.config/music-sync` |
+| Copias de las bases de datos de los iPods | `%LOCALAPPDATA%\music-sync\data` | `~/Library/Application Support/music-sync/data` | `~/.local/share/music-sync` |
+| Archivos temporales y videos convertidos | `%LOCALAPPDATA%\jellywheel\cache`, `%LOCALAPPDATA%\music-sync\cache` | `~/Library/Caches/jellywheel`, `~/Library/Caches/music-sync` | `~/.cache/jellywheel`, `~/.cache/music-sync` |
+
+Si usas el music-sync original en el mismo computador, comparte las carpetas `music-sync`.

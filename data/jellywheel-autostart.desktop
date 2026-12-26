@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Jellywheel (tray)
+Comment=Starts Jellywheel's tray icon on desktops that don't start graphical-session.target
+Exec=systemctl --user start jellywheel.service
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

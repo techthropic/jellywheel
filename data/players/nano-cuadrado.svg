@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 106">
+  <!-- Jellywheel: silueta original (reproductor cuadrado táctil, sin rueda, plantilla «nano-cuadrado»).
+       Los colores #ff0001…#ff0006 los reemplaza el programa según el modelo. -->
+  <defs>
+    <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="recorte-pantalla">
+      <rect x="16.98" y="19.74" width="62.05" height="62.05" rx="2.5"/>
+    </clipPath>
+  </defs>
+  <rect x="17.2" y="4.95" width="20.16" height="6.72" rx="2.24" fill="#ff0003"/>
+  <rect x="63.12" y="4.95" width="13.44" height="6.72" rx="2.24" fill="#ff0004"/>
+  <rect x="6" y="7.19" width="84" height="91.62" rx="11.2" fill="#ff0001"/>
+  <rect x="9" y="10.19" width="78" height="85.62" rx="8.2" fill="#ff0002"/>
+  <rect x="9" y="10.19" width="78" height="85.62" rx="8.2" fill="url(#luz)"/>
+  <rect x="16.38" y="19.14" width="63.25" height="63.25" rx="3" fill="#000000" opacity="0.12"/>
+  <rect x="16.98" y="19.74" width="62.05" height="62.05" rx="2.5" fill="#ff0005"/>
+  <path d="M49.24,19.74 H79.02 V76.82 Z" fill="#ffffff" opacity="0.07" clip-path="url(#recorte-pantalla)"/>
+  <g fill="#ffffff" opacity="0.16">
+    <rect x="25.66" y="28.42" width="18.61" height="18.61" rx="4.47"/>
+    <rect x="51.72" y="28.42" width="18.61" height="18.61" rx="4.47"/>
+    <rect x="25.66" y="54.48" width="18.61" height="18.61" rx="4.47"/>
+    <rect x="51.72" y="54.48" width="18.61" height="18.61" rx="4.47"/>
+  </g>
+</svg>

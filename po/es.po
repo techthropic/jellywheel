@@ -1,0 +1,2125 @@
+# Spanish translation of Jellywheel (Latin American Spanish: tú, never vos).
+# This file is distributed under the same license as the Jellywheel package (GPL-3.0-or-later).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Jellywheel 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 11:57+0000\n"
+"PO-Revision-Date: 2026-12-11 17:54+0000\n"
+"Last-Translator: Jellywheel\n"
+"Language-Team: none\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: jellywheel/bandeja_gtk.py:81
+msgid "Jellywheel is running without an icon"
+msgstr "Jellywheel corre sin ícono"
+
+#: jellywheel/bandeja_gtk.py:82
+msgid ""
+"This desktop doesn't show tray icons (on GNOME, install the AppIndicator "
+"extension). Players still sync when plugged in; open Jellywheel from the "
+"applications menu."
+msgstr ""
+"Este escritorio no muestra íconos de bandeja (en GNOME, instala la extensión "
+"AppIndicator). Igual sincroniza al conectar; ábrelo desde el menú de "
+"aplicaciones."
+
+#: jellywheel/bandeja_gtk.py:211 jellywheel/window.py:1328
+msgid "(empty)"
+msgstr "(vacío)"
+
+#: jellywheel/bandeja_pystray.py:255 jellywheel/window.py:997
+#: jellywheel/window.py:1339 jellywheel/window.py:1659
+#: jellywheel/window.py:1769
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: jellywheel/bandeja_pystray.py:255 jellywheel/sincro.py:336
+msgid "Quit"
+msgstr "Salir"
+
+#
+#: jellywheel/bandeja_pystray.py:300
+msgid "Finishing the sync of a music player"
+msgstr "Terminando de sincronizar un reproductor de música"
+
+#: jellywheel/bandeja_pystray.py:391 jellywheel/tray.py:66
+msgid "Jellywheel can't sync"
+msgstr "Jellywheel no puede sincronizar"
+
+#: jellywheel/bandeja_pystray.py:391
+#, python-brace-format
+msgid "A part of Jellywheel is missing ({error}): {fix}"
+msgstr "Falta una parte de Jellywheel ({error}): {fix}"
+
+#: jellywheel/bandeja_pystray.py:392 jellywheel/core.py:138
+msgid "install Jellywheel again"
+msgstr "vuelve a instalar Jellywheel"
+
+#: jellywheel/carpetas.py:113 jellywheel/carpetas.py:281
+msgid "Songs Not in Any Folder"
+msgstr "Canciones fuera de carpetas"
+
+#: jellywheel/carpetas.py:127
+msgid "Songs Not in an Album"
+msgstr "Canciones sin álbum"
+
+#: jellywheel/carpetas.py:284
+#, python-brace-format
+msgid "{folder} (songs not in an album)"
+msgstr "{folder} (canciones sin álbum)"
+
+#: jellywheel/carpetas.py:295
+#, python-brace-format
+msgid "the music folder isn't there ({path}). Is its disk connected?"
+msgstr "la carpeta de la música no está ({path}). ¿Su disco está conectado?"
+
+#: jellywheel/carpetas.py:296
+msgid "not chosen"
+msgstr "sin elegir"
+
+#: jellywheel/carpetas.py:304 jellywheel/core.py:1017
+#, python-brace-format
+msgid "“{name}”"
+msgstr "«{name}»"
+
+#: jellywheel/carpetas.py:306
+#, python-brace-format
+msgid ""
+"{n} of the chosen folders or playlists is no longer in the music folder: "
+"{names}. Check that its disk is connected, or remove it in Manage…."
+msgid_plural ""
+"{n} of the chosen folders or playlists are no longer in the music folder: "
+"{names}. Check that their disk is connected, or remove them in Manage…."
+msgstr[0] ""
+"{n} de las carpetas o listas elegidas ya no está en la carpeta de la música: "
+"{names}. Revisa que su disco esté conectado, o quítala en Administrar…."
+msgstr[1] ""
+"{n} de las carpetas o listas elegidas ya no están en la carpeta de la "
+"música: {names}. Revisa que su disco esté conectado, o quítalas en "
+"Administrar…."
+
+#. TRANSLATORS: the decimal separator in sizes such as 306.1 MB
+#: jellywheel/core.py:108
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
+
+#: jellywheel/core.py:132
+#, python-brace-format
+msgid "music-sync wasn't found in {path} ({error})"
+msgstr "no se encontró music-sync en {path} ({error})"
+
+#. TRANSLATORS: {problem} is "music-sync wasn't found in …"; {fix} is "install Jellywheel again"
+#: jellywheel/core.py:141
+#, python-brace-format
+msgid "{problem}: {fix}"
+msgstr "{problem}: {fix}"
+
+#: jellywheel/core.py:144
+#, python-brace-format
+msgid "music-sync {version} isn't the tested version ({tested}): {fix}"
+msgstr "music-sync {version} no es la versión probada ({tested}): {fix}"
+
+#: jellywheel/core.py:147
+#, python-brace-format
+msgid "music-sync is missing Jellywheel's changes: {fix}"
+msgstr "a music-sync le faltan los cambios de Jellywheel: {fix}"
+
+#: jellywheel/core.py:171
+msgid "not a JSON object"
+msgstr "no es un objeto JSON"
+
+#: jellywheel/core.py:177
+#, python-brace-format
+msgid "{path} can't be read ({error})"
+msgstr "{path} no se puede leer ({error})"
+
+#: jellywheel/core.py:281
+msgid "never"
+msgstr "nunca"
+
+#: jellywheel/core.py:285
+#, python-brace-format
+msgid "{when} · {n} song · stopped"
+msgid_plural "{when} · {n} songs · stopped"
+msgstr[0] "{when} · {n} canción · detenida"
+msgstr[1] "{when} · {n} canciones · detenida"
+
+#: jellywheel/core.py:287
+#, python-brace-format
+msgid "{when} · {n} song"
+msgid_plural "{when} · {n} songs"
+msgstr[0] "{when} · {n} canción"
+msgstr[1] "{when} · {n} canciones"
+
+#: jellywheel/core.py:458
+#, python-brace-format
+msgid ""
+"another player ({name}) is now where {expected} was: reload and try again"
+msgstr ""
+"ahora hay otro reproductor ({name}) donde estaba {expected}: vuelve a cargar "
+"y prueba otra vez"
+
+#: jellywheel/core.py:512
+msgid "iPod (1st generation)"
+msgstr "iPod (1.ª generación)"
+
+#: jellywheel/core.py:512
+msgid "iPod (2nd generation)"
+msgstr "iPod (2.ª generación)"
+
+#: jellywheel/core.py:513
+msgid "iPod (3rd generation)"
+msgstr "iPod (3.ª generación)"
+
+#: jellywheel/core.py:513
+msgid "iPod (4th generation)"
+msgstr "iPod (4.ª generación)"
+
+#: jellywheel/core.py:514
+msgid "iPod photo"
+msgstr "iPod photo"
+
+#: jellywheel/core.py:515
+msgid "iPod mini (1st generation)"
+msgstr "iPod mini (1.ª generación)"
+
+#: jellywheel/core.py:515
+msgid "iPod mini (2nd generation)"
+msgstr "iPod mini (2.ª generación)"
+
+#: jellywheel/core.py:516
+msgid "iPod shuffle (1st generation)"
+msgstr "iPod shuffle (1.ª generación)"
+
+#: jellywheel/core.py:516
+msgid "iPod shuffle (2nd generation)"
+msgstr "iPod shuffle (2.ª generación)"
+
+#: jellywheel/core.py:517
+msgid "iPod shuffle (3rd generation)"
+msgstr "iPod shuffle (3.ª generación)"
+
+#: jellywheel/core.py:517
+msgid "iPod shuffle (4th generation)"
+msgstr "iPod shuffle (4.ª generación)"
+
+#: jellywheel/core.py:518
+msgid "iPod nano (1st generation)"
+msgstr "iPod nano (1.ª generación)"
+
+#: jellywheel/core.py:518
+msgid "iPod nano (2nd generation)"
+msgstr "iPod nano (2.ª generación)"
+
+#: jellywheel/core.py:519
+msgid "iPod nano (3rd generation)"
+msgstr "iPod nano (3.ª generación)"
+
+#: jellywheel/core.py:519
+msgid "iPod nano (4th generation)"
+msgstr "iPod nano (4.ª generación)"
+
+#: jellywheel/core.py:520
+msgid "iPod nano (5th generation)"
+msgstr "iPod nano (5.ª generación)"
+
+#: jellywheel/core.py:521
+msgid "iPod nano (6th generation)"
+msgstr "iPod nano (6.ª generación)"
+
+#: jellywheel/core.py:522 jellywheel/window.py:1742
+msgid "iPod Video (5th generation)"
+msgstr "iPod Video (5.ª generación)"
+
+#: jellywheel/core.py:523
+msgid "iPod Video (5th generation, late 2006)"
+msgstr "iPod Video (5.ª generación, fines de 2006)"
+
+#: jellywheel/core.py:524 jellywheel/window.py:1742
+msgid "iPod classic"
+msgstr "iPod classic"
+
+#: jellywheel/core.py:526
+msgid "black"
+msgstr "negro"
+
+#: jellywheel/core.py:526
+msgid "white"
+msgstr "blanco"
+
+#: jellywheel/core.py:526
+msgid "silver"
+msgstr "plateado"
+
+#: jellywheel/core.py:526
+msgid "blue"
+msgstr "azul"
+
+#: jellywheel/core.py:526
+msgid "pink"
+msgstr "rosado"
+
+#: jellywheel/core.py:527
+msgid "green"
+msgstr "verde"
+
+#: jellywheel/core.py:527
+msgid "gold"
+msgstr "dorado"
+
+#: jellywheel/core.py:527
+msgid "red"
+msgstr "rojo"
+
+#: jellywheel/core.py:527
+msgid "yellow"
+msgstr "amarillo"
+
+#: jellywheel/core.py:527
+msgid "purple"
+msgstr "morado"
+
+#: jellywheel/core.py:528
+msgid "orange"
+msgstr "naranja"
+
+#: jellywheel/core.py:528
+msgid "stainless steel"
+msgstr "acero inoxidable"
+
+#: jellywheel/core.py:528
+msgid "U2 edition"
+msgstr "edición U2"
+
+#: jellywheel/core.py:591
+#, python-brace-format
+msgid ""
+"“{number}” isn't a model number Jellywheel knows. On the iPod, Settings → "
+"About shows it (for example MC297)."
+msgstr ""
+"“{number}” no es un número de modelo que Jellywheel conozca. En el iPod, "
+"Ajustes → Acerca de lo muestra (por ejemplo, MC297)."
+
+#: jellywheel/core.py:820
+#, python-brace-format
+msgid "Jellywheel needs to mount {player}: macOS didn't do it on its own."
+msgstr "Jellywheel necesita montar {player}: macOS no lo montó solo."
+
+#: jellywheel/core.py:846
+msgid "no music has been chosen for it in the window yet"
+msgstr "todavía no se le eligió música en la ventana"
+
+#: jellywheel/core.py:848
+msgid "no music is chosen: syncing would empty the player"
+msgstr "no tiene música elegida: sincronizar vaciaría el reproductor"
+
+#: jellywheel/core.py:850 jellywheel/videos.py:847
+msgid "the player isn't mounted"
+msgstr "el reproductor no está montado"
+
+#: jellywheel/core.py:853
+msgid "the player has no music-sync profile"
+msgstr "el reproductor no tiene perfil de music-sync"
+
+#: jellywheel/core.py:882
+msgid "it gets its settings back the next time you plug it in"
+msgstr "se le devuelve su configuración la próxima vez que lo conectes"
+
+#: jellywheel/core.py:892
+msgid "done: the player is back the way it was before Jellywheel"
+msgstr "listo: el reproductor quedó como estaba antes de Jellywheel"
+
+#: jellywheel/core.py:905
+msgid "not connected"
+msgstr "no está conectado"
+
+#: jellywheel/core.py:907
+msgid "restored"
+msgstr "restaurado"
+
+#: jellywheel/core.py:908
+#, python-brace-format
+msgid "{reason}: plug it in and uninstall again"
+msgstr "{reason}: conéctalo y vuelve a desinstalar"
+
+#: jellywheel/core.py:910
+msgid "(no players were managed by Jellywheel)"
+msgstr "(Jellywheel no administraba ningún reproductor)"
+
+#: jellywheel/core.py:1025
+msgid "the player isn't connected"
+msgstr "el reproductor no está conectado"
+
+#: jellywheel/core.py:1032
+#, python-brace-format
+msgid "couldn't eject: {error}"
+msgstr "no se pudo expulsar: {error}"
+
+#: jellywheel/core.py:1033
+msgid "ejected: you can unplug it now"
+msgstr "expulsado: ya lo puedes desconectar"
+
+#: jellywheel/core.py:1075
+msgid "♥ Jellyfin favorites"
+msgstr "♥ Favoritos de Jellyfin"
+
+#: jellywheel/core.py:1082
+msgid "Playlist"
+msgstr "Lista"
+
+#: jellywheel/core.py:1160
+#, python-brace-format
+msgid "{size} B"
+msgstr "{size} B"
+
+#: jellywheel/core.py:1162
+#, python-brace-format
+msgid "{size} kB"
+msgstr "{size} kB"
+
+#: jellywheel/core.py:1164
+#, python-brace-format
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: jellywheel/core.py:1165
+#, python-brace-format
+msgid "{size} GB"
+msgstr "{size} GB"
+
+#. TRANSLATORS: a percentage; Spanish and French put a space before the % sign
+#: jellywheel/core.py:1172
+#, python-brace-format
+msgid "{n}%"
+msgstr "{n} %"
+
+#: jellywheel/sincro.py:24
+msgid "Jellywheel"
+msgstr "Jellywheel"
+
+#: jellywheel/sincro.py:24
+msgid "Jellywheel: syncing"
+msgstr "Jellywheel: sincronizando"
+
+#
+#: jellywheel/sincro.py:25
+msgid "Jellywheel: something went wrong"
+msgstr "Jellywheel: algo salió mal"
+
+#: jellywheel/sincro.py:160 jellywheel/sincro.py:367 jellywheel/sincro.py:376
+#, python-brace-format
+msgid "{player}: not syncing"
+msgstr "{player}: no se sincroniza"
+
+#
+#: jellywheel/sincro.py:160
+msgid "It isn't connected."
+msgstr "No está conectado."
+
+#: jellywheel/sincro.py:162
+#, python-brace-format
+msgid "{player}: already syncing"
+msgstr "{player}: ya se está sincronizando"
+
+#: jellywheel/sincro.py:162
+msgid "Wait for it to finish."
+msgstr "Espera a que termine."
+
+#
+#: jellywheel/sincro.py:213
+msgid "Syncing a music player"
+msgstr "Sincronizando un reproductor de música"
+
+#: jellywheel/sincro.py:242
+#, python-brace-format
+msgid "{player}: couldn't mount it"
+msgstr "{player}: no se pudo montar"
+
+#: jellywheel/sincro.py:242
+msgid "Check the log."
+msgstr "Revisa el registro."
+
+#: jellywheel/sincro.py:260
+#, python-brace-format
+msgid "New player: {player}"
+msgstr "Nuevo reproductor: {player}"
+
+#: jellywheel/sincro.py:261
+msgid ""
+"Choose its music in Manage… to start syncing it. Until then, nothing on it "
+"is changed."
+msgstr ""
+"Elige su música en Administrar… para empezar a sincronizarlo. Hasta entonces "
+"no se le cambia nada."
+
+#: jellywheel/sincro.py:265 jellywheel/sincro.py:389
+#, python-brace-format
+msgid "{player}: review its first sync"
+msgstr "{player}: revisa su primera sincronización"
+
+#: jellywheel/sincro.py:266
+msgid ""
+"Open Manage… and press Sync Now: you see what would change before anything "
+"is touched. After that, it syncs when plugged in."
+msgstr ""
+"Abre Administrar… y oprime Sincronizar ahora: ves qué cambiaría antes de que "
+"se toque algo. Después se sincroniza al conectarlo."
+
+#: jellywheel/sincro.py:271
+#, python-brace-format
+msgid "{player} connected"
+msgstr "{player} conectado"
+
+#: jellywheel/sincro.py:271
+msgid "Sync when plugged in is off."
+msgstr "La sincronización al conectar está apagada."
+
+#: jellywheel/sincro.py:281
+#, python-brace-format
+msgid "{player}: no longer managed"
+msgstr "{player}: Jellywheel ya no lo administra"
+
+#: jellywheel/sincro.py:282
+#, python-brace-format
+msgid "{player}: couldn't give it back its settings"
+msgstr "{player}: no se le pudo devolver su configuración"
+
+#: jellywheel/sincro.py:292
+msgid "No players set up in music-sync"
+msgstr "Ningún reproductor configurado en music-sync"
+
+#. TRANSLATORS: {space} is empty or " · selection ≈ 83%" / " · 1.2 GB free"; {last} is the date of
+#. the last sync and how many songs, or "never"
+#: jellywheel/sincro.py:299
+#, python-brace-format
+msgid "connected{space} · last sync: {last}"
+msgstr "conectado{space} · última: {last}"
+
+#: jellywheel/sincro.py:302
+#, python-brace-format
+msgid "disconnected · last sync: {last}"
+msgstr "desconectado · última: {last}"
+
+#: jellywheel/sincro.py:305 jellywheel/window.py:207 jellywheel/window.py:208
+#: jellywheel/window.py:1264 jellywheel/window.py:1341
+msgid "Sync Now"
+msgstr "Sincronizar ahora"
+
+#: jellywheel/sincro.py:309
+msgid "Stop Syncing"
+msgstr "Detener la sincronización"
+
+#: jellywheel/sincro.py:311
+#, python-brace-format
+msgid "Stop Syncing: {player}"
+msgstr "Detener la sincronización: {player}"
+
+#: jellywheel/sincro.py:314 jellywheel/window.py:204 jellywheel/window.py:205
+msgid "Preview Changes"
+msgstr "Ver qué cambiaría"
+
+#: jellywheel/sincro.py:316
+msgid "Eject"
+msgstr "Expulsar"
+
+#: jellywheel/sincro.py:320 jellywheel/window.py:514
+msgid "Sync When Plugged In"
+msgstr "Sincronizar al conectar"
+
+#: jellywheel/sincro.py:322
+#, python-brace-format
+msgid "Sync When Plugged In: {player}"
+msgstr "Sincronizar al conectar: {player}"
+
+#: jellywheel/sincro.py:326
+msgid "Manage…"
+msgstr "Administrar…"
+
+#: jellywheel/sincro.py:327
+msgid "Open Playlists in Jellyfin"
+msgstr "Abrir listas en Jellyfin"
+
+#: jellywheel/sincro.py:331
+msgid "Check the iPod"
+msgstr "Revisar el iPod"
+
+#: jellywheel/sincro.py:333
+msgid "Show Log"
+msgstr "Ver registro"
+
+#: jellywheel/sincro.py:333
+msgid "Jellywheel Log"
+msgstr "Registro de Jellywheel"
+
+#: jellywheel/sincro.py:368
+msgid ""
+"The settings are damaged; open Manage… to fix them. Nothing was changed."
+msgstr ""
+"La configuración está dañada; ábrela en Administrar… para arreglarla. No se "
+"cambió nada."
+
+#: jellywheel/sincro.py:377
+msgid ""
+"No music is chosen: syncing would empty the player. Choose it in Manage…."
+msgstr ""
+"No tiene música elegida: sincronizar vaciaría el reproductor. Elígela en "
+"Administrar…."
+
+#: jellywheel/sincro.py:390
+msgid "Press Sync Now in the window to see what would change and confirm it."
+msgstr ""
+"Oprime Sincronizar ahora en la ventana para ver qué cambiaría y confirmarlo."
+
+#: jellywheel/sincro.py:429
+#, python-brace-format
+msgid ""
+"{n} of the chosen playlists no longer exists in Jellyfin (deleted or created "
+"again): {names}. Remove it or choose the new one in Manage…."
+msgid_plural ""
+"{n} of the chosen playlists no longer exist in Jellyfin (deleted or created "
+"again): {names}. Remove them or choose the new ones in Manage…."
+msgstr[0] ""
+"{n} de las listas elegidas ya no existe en Jellyfin (borrada o vuelta a "
+"crear): {names}. Quítala o elige la nueva en Administrar…."
+msgstr[1] ""
+"{n} de las listas elegidas ya no existen en Jellyfin (borradas o vueltas a "
+"crear): {names}. Quítalas o elige las nuevas en Administrar…."
+
+#
+#: jellywheel/sincro.py:438
+msgid "Jellywheel is quitting: nothing was changed"
+msgstr "Jellywheel se está cerrando: no se cambió nada"
+
+#: jellywheel/sincro.py:439
+#, python-brace-format
+msgid "Syncing {player}"
+msgstr "Sincronizando {player}"
+
+#: jellywheel/sincro.py:439
+msgid "Don't unplug it until it's done."
+msgstr "No lo desconectes hasta que termine."
+
+#: jellywheel/sincro.py:461
+#, python-brace-format
+msgid "{n} song checked"
+msgid_plural "{n} songs checked"
+msgstr[0] "{n} canción revisada"
+msgstr[1] "{n} canciones revisadas"
+
+#: jellywheel/sincro.py:480
+msgid "saving the database and the artwork"
+msgstr "guardando la base de datos y las carátulas"
+
+#: jellywheel/sincro.py:484
+msgid ""
+"The chosen music doesn't fit: nothing was changed. Remove some in Manage…."
+msgstr ""
+"La música elegida no cabe: no se cambió nada. Quita algo en Administrar…."
+
+#: jellywheel/sincro.py:487 jellywheel/window.py:1879
+msgid "error"
+msgstr "error"
+
+#: jellywheel/sincro.py:505
+#, python-brace-format
+msgid "{n} song couldn't be copied (details in the log)"
+msgid_plural "{n} songs couldn't be copied (details in the log)"
+msgstr[0] "{n} canción no se pudo copiar (detalle en el registro)"
+msgstr[1] "{n} canciones no se pudieron copiar (detalle en el registro)"
+
+#: jellywheel/sincro.py:509
+#, python-brace-format
+msgid "music-sync exited with code {code}"
+msgstr "music-sync terminó con código {code}"
+
+#: jellywheel/sincro.py:530
+msgid "it's no longer plugged in"
+msgstr "ya no está conectado"
+
+#: jellywheel/sincro.py:556
+#, python-brace-format
+msgid "the videos weren't synced: {error}"
+msgstr "no se sincronizaron los videos: {error}"
+
+#: jellywheel/sincro.py:559
+#, python-brace-format
+msgid "videos: {copied} new, {removed} removed"
+msgstr "videos: {copied} nuevos, {removed} quitados"
+
+#: jellywheel/sincro.py:563
+#, python-brace-format
+msgid "{n} video couldn't be converted (details in the log)"
+msgid_plural "{n} videos couldn't be converted (details in the log)"
+msgstr[0] "{n} video no se pudo convertir (detalle en el registro)"
+msgstr[1] "{n} videos no se pudieron convertir (detalle en el registro)"
+
+#: jellywheel/sincro.py:567
+#, python-brace-format
+msgid "{n} video doesn't fit"
+msgid_plural "{n} videos don't fit"
+msgstr[0] "{n} video no cabe"
+msgstr[1] "{n} videos no caben"
+
+#: jellywheel/sincro.py:601
+#, python-brace-format
+msgid "{player}: sync stopped"
+msgstr "{player}: sincronización detenida"
+
+#: jellywheel/sincro.py:602
+msgid "What was copied stays on it; the rest is copied the next time it syncs."
+msgstr ""
+"Lo que ya se copió se queda; el resto se copia en la próxima sincronización."
+
+#: jellywheel/sincro.py:606
+#, python-brace-format
+msgid "{player}: unplugged during the sync"
+msgstr "{player}: se desconectó durante la sincronización"
+
+#: jellywheel/sincro.py:607
+msgid "Plug it in again: the next sync copies what is missing."
+msgstr "Vuelve a conectarlo: la próxima sincronización copia lo que falta."
+
+#: jellywheel/sincro.py:611
+#, python-brace-format
+msgid "{player}: sync failed"
+msgstr "{player}: la sincronización falló"
+
+#: jellywheel/sincro.py:621
+#, python-brace-format
+msgid "{n} new"
+msgid_plural "{n} new"
+msgstr[0] "{n} nueva"
+msgstr[1] "{n} nuevas"
+
+#: jellywheel/sincro.py:624
+#, python-brace-format
+msgid "{n} removed"
+msgid_plural "{n} removed"
+msgstr[0] "{n} quitada"
+msgstr[1] "{n} quitadas"
+
+#: jellywheel/sincro.py:626
+#, python-brace-format
+msgid "{n} on the player"
+msgid_plural "{n} on the player"
+msgstr[0] "{n} en el reproductor"
+msgstr[1] "{n} en el reproductor"
+
+#: jellywheel/sincro.py:627 jellywheel/sincro.py:827
+#, python-brace-format
+msgid "{size} free"
+msgstr "{size} libres"
+
+#: jellywheel/sincro.py:630
+msgid "you can unplug it now"
+msgstr "ya lo puedes desconectar"
+
+#: jellywheel/sincro.py:632
+msgid "couldn't eject it: do it from the menu"
+msgstr "no se pudo expulsar: hazlo desde el menú"
+
+#: jellywheel/sincro.py:633
+msgid "done"
+msgstr "listo"
+
+#: jellywheel/sincro.py:634
+#, python-brace-format
+msgid "{player} synced"
+msgstr "{player} sincronizado"
+
+#: jellywheel/sincro.py:645
+msgid "A sync is in progress"
+msgstr "Hay una sincronización en curso"
+
+#
+#: jellywheel/sincro.py:646
+msgid ""
+"If you quit, it stops safely (saving an iPod's database can take a few "
+"minutes) and whatever is left is copied next time. Quit?"
+msgstr ""
+"Si sales, se detiene de forma segura (guardar la base de datos de un iPod "
+"puede tardar unos minutos) y lo que falte se copia la próxima vez. ¿Salir?"
+
+#
+#: jellywheel/sincro.py:659
+msgid "Jellywheel is stopping"
+msgstr "Jellywheel se está deteniendo"
+
+#: jellywheel/sincro.py:659
+msgid "Waiting for the sync to stop safely."
+msgstr "Esperando a que la sincronización se detenga de forma segura."
+
+#: jellywheel/sincro.py:686
+#, python-brace-format
+msgid "What would change: {player}"
+msgstr "Qué cambiaría: {player}"
+
+#: jellywheel/sincro.py:688
+#, python-brace-format
+msgid "iPod check: {player}"
+msgstr "Revisión del iPod: {player}"
+
+#: jellywheel/sincro.py:698
+msgid "You can unplug it now."
+msgstr "Ya lo puedes desconectar."
+
+#: jellywheel/sincro.py:728 jellywheel/window.py:30
+msgid "preparing…"
+msgstr "preparando…"
+
+#: jellywheel/sincro.py:728 jellywheel/window.py:30
+msgid "checking the library…"
+msgstr "revisando la biblioteca…"
+
+#: jellywheel/sincro.py:728 jellywheel/window.py:30
+msgid "copying…"
+msgstr "copiando…"
+
+#: jellywheel/sincro.py:729 jellywheel/window.py:31
+msgid "saving the database…"
+msgstr "guardando la base de datos…"
+
+#: jellywheel/sincro.py:729 jellywheel/window.py:31
+msgid "stopping…"
+msgstr "deteniendo…"
+
+#: jellywheel/sincro.py:729 jellywheel/videos.py:373
+msgid "stopped"
+msgstr "detenida"
+
+#: jellywheel/sincro.py:730
+msgid "finished"
+msgstr "terminada"
+
+#: jellywheel/sincro.py:730 jellywheel/window.py:32
+msgid "converting and copying videos…"
+msgstr "convirtiendo y copiando videos…"
+
+#: jellywheel/sincro.py:825
+#, python-brace-format
+msgid "selection ≈ {percent}"
+msgstr "selección ≈ {percent}"
+
+#: jellywheel/sincro.py:872 jellywheel/window.py:1322
+msgid "No log yet."
+msgstr "Todavía no hay registro."
+
+#: jellywheel/tray.py:27
+#, python-brace-format
+msgid "The tray icon is already running (PID {pid})."
+msgstr "El ícono ya está corriendo (PID {pid})."
+
+#: jellywheel/videos.py:244
+#, python-brace-format
+msgid "ffprobe couldn't read it: {error}"
+msgstr "ffprobe no lo pudo leer: {error}"
+
+#: jellywheel/videos.py:262
+msgid "it has no video"
+msgstr "no tiene video"
+
+#: jellywheel/videos.py:354
+msgid "its file isn't reachable from this computer"
+msgstr "su archivo no está al alcance de este computador"
+
+#: jellywheel/videos.py:359
+#, python-brace-format
+msgid "couldn't download it from Jellyfin: {error}"
+msgstr "no se pudo descargar de Jellyfin: {error}"
+
+#: jellywheel/videos.py:376
+msgid "ffmpeg took too long"
+msgstr "ffmpeg se demoró demasiado"
+
+#: jellywheel/videos.py:390
+#, python-brace-format
+msgid "ffmpeg failed: {error}"
+msgstr "ffmpeg falló: {error}"
+
+#: jellywheel/videos.py:462
+#, python-brace-format
+msgid ""
+"Jellywheel's list of videos on the player can't be read ({error}); nothing "
+"was changed"
+msgstr ""
+"No se puede leer la lista de videos de Jellywheel en el reproductor "
+"({error}); no se cambió nada"
+
+#: jellywheel/videos.py:499 jellywheel/videos.py:660
+msgid "too many videos with the same name"
+msgstr "demasiados videos con el mismo nombre"
+
+#: jellywheel/videos.py:569
+#, python-brace-format
+msgid "{n} video to copy"
+msgid_plural "{n} videos to copy"
+msgstr[0] "{n} video por copiar"
+msgstr[1] "{n} videos por copiar"
+
+#: jellywheel/videos.py:570
+#, python-brace-format
+msgid "{n} to update"
+msgid_plural "{n} to update"
+msgstr[0] "{n} por actualizar"
+msgstr[1] "{n} por actualizar"
+
+#: jellywheel/videos.py:571
+#, python-brace-format
+msgid "{n} to remove"
+msgid_plural "{n} to remove"
+msgstr[0] "{n} por quitar"
+msgstr[1] "{n} por quitar"
+
+#: jellywheel/videos.py:572
+#, python-brace-format
+msgid "{n} already there"
+msgid_plural "{n} already there"
+msgstr[0] "{n} ya está"
+msgstr[1] "{n} ya están"
+
+#: jellywheel/videos.py:574
+#, python-brace-format
+msgid "{n} doesn't fit"
+msgid_plural "{n} don't fit"
+msgstr[0] "{n} no cabe"
+msgstr[1] "{n} no caben"
+
+#: jellywheel/videos.py:587
+msgid "the videos of this player are already being synced"
+msgstr "los videos de este reproductor ya se están sincronizando"
+
+#
+#: jellywheel/videos.py:597
+msgid "the player is no longer mounted"
+msgstr "el reproductor ya no está montado"
+
+#: jellywheel/videos.py:606
+#, python-brace-format
+msgid "bad path on the player: {path}"
+msgstr "ruta no válida en el reproductor: {path}"
+
+#: jellywheel/videos.py:710
+msgid ""
+"music-sync is syncing this player: the videos for Apple's firmware go next "
+"time"
+msgstr ""
+"music-sync está sincronizando este reproductor: los videos para el firmware "
+"de Apple van la próxima vez"
+
+#: jellywheel/videos.py:830
+msgid "Apple's database"
+msgstr "La base de datos de Apple"
+
+#: jellywheel/videos.py:855
+#, python-brace-format
+msgid "couldn't read Jellyfin: {error}"
+msgstr "no se pudo leer Jellyfin: {error}"
+
+#: jellywheel/videos.py:859
+#, python-brace-format
+msgid ""
+"{n} of the chosen video playlists no longer exists in Jellyfin ({names}): "
+"nothing was changed in the videos"
+msgid_plural ""
+"{n} of the chosen video playlists no longer exist in Jellyfin ({names}): "
+"nothing was changed in the videos"
+msgstr[0] ""
+"{n} de las listas de video elegidas ya no existe en Jellyfin ({names}): no "
+"se cambió nada en los videos"
+msgstr[1] ""
+"{n} de las listas de video elegidas ya no existen en Jellyfin ({names}): no "
+"se cambió nada en los videos"
+
+#: jellywheel/videos.py:884
+#, python-brace-format
+msgid "no player called {name}"
+msgstr "no hay ningún reproductor llamado {name}"
+
+#: jellywheel/videos.py:892
+msgid "Music videos from Jellyfin on a player (after music-sync)."
+msgstr "Videoclips de Jellyfin en un reproductor (después de music-sync)."
+
+#
+#: jellywheel/videos.py:894
+msgid "the player's name or id"
+msgstr "el nombre o el id del reproductor"
+
+#: jellywheel/videos.py:898 jellywheel/window.py:1232
+#, python-brace-format
+msgid "{player} isn't connected"
+msgstr "{player} no está conectado"
+
+#: jellywheel/videos.py:903
+#, python-brace-format
+msgid "No videos are chosen for {player}."
+msgstr "No hay videos elegidos para {player}."
+
+#: jellywheel/videos.py:920
+#, python-brace-format
+msgid "{copied} copied, {removed} removed, {failed} failed"
+msgstr "{copied} copiados, {removed} quitados, {failed} fallidos"
+
+#: jellywheel/window.py:54
+#, python-brace-format
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+#: jellywheel/window.py:54
+#, python-brace-format
+msgid "{m} min"
+msgstr "{m} min"
+
+#: jellywheel/window.py:93
+msgid "Space the selection takes on the player"
+msgstr "Espacio que ocupa la selección en el reproductor"
+
+#: jellywheel/window.py:155 jellywheel/window.py:156 jellywheel/window.py:1759
+msgid "Player"
+msgstr "Reproductor"
+
+#: jellywheel/window.py:162
+msgid "Reload players and music"
+msgstr "Volver a leer los reproductores y la música"
+
+#: jellywheel/window.py:170 jellywheel/window.py:439
+msgid "Add Player…"
+msgstr "Agregar reproductor…"
+
+#: jellywheel/window.py:171 jellywheel/window.py:1602
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: jellywheel/window.py:172 jellywheel/window.py:1323
+msgid "Log"
+msgstr "Registro"
+
+#
+#: jellywheel/window.py:173
+msgid "About Jellywheel"
+msgstr "Acerca de Jellywheel"
+
+#: jellywheel/window.py:174
+msgid "Main Menu"
+msgstr "Menú"
+
+#: jellywheel/window.py:183 jellywheel/window.py:775
+msgid "Syncing"
+msgstr "Sincronizando"
+
+#: jellywheel/window.py:184
+msgid "Couldn't read Jellyfin"
+msgstr "No se pudo leer Jellyfin"
+
+#: jellywheel/window.py:184
+msgid "Try Again"
+msgstr "Reintentar"
+
+#: jellywheel/window.py:188
+msgid "Not plugged in: changes apply the next time you plug it in"
+msgstr "Desconectado: los cambios se aplican la próxima vez que lo conectes"
+
+#: jellywheel/window.py:189
+msgid "Set up Jellyfin to see your playlists"
+msgstr "Configura Jellyfin para ver tus listas"
+
+#
+#: jellywheel/window.py:190 jellywheel/window.py:193
+msgid "Preferences…"
+msgstr "Preferencias…"
+
+#: jellywheel/window.py:192
+msgid "Choose the music folder: until then, nothing can sync"
+msgstr "Elige la carpeta de la música: sin ella no se puede sincronizar nada"
+
+#: jellywheel/window.py:305
+msgid "Stopping safely… what was copied stays on it"
+msgstr "Deteniendo de forma segura… lo que ya se copió se queda"
+
+#: jellywheel/window.py:309
+#, python-brace-format
+msgid "Syncing… {done} of {total} ({percent})"
+msgstr "Sincronizando… {done} de {total} ({percent})"
+
+#: jellywheel/window.py:313
+#, python-brace-format
+msgid "Syncing… {phase}"
+msgstr "Sincronizando… {phase}"
+
+#: jellywheel/window.py:339
+msgid "Reading players and Jellyfin playlists…"
+msgstr "Leyendo reproductores y listas de Jellyfin…"
+
+#: jellywheel/window.py:340
+msgid "Reading players…"
+msgstr "Leyendo los reproductores…"
+
+#: jellywheel/window.py:359
+#, python-brace-format
+msgid "Couldn't read Jellyfin: {error}"
+msgstr "No se pudo leer Jellyfin: {error}"
+
+#: jellywheel/window.py:418
+msgid "Jellywheel can't work yet"
+msgstr "Jellywheel no puede trabajar todavía"
+
+#: jellywheel/window.py:426
+msgid "Folders on This Computer…"
+msgstr "Carpetas de este computador…"
+
+#: jellywheel/window.py:427
+msgid "Jellyfin Playlists…"
+msgstr "Listas de Jellyfin…"
+
+#: jellywheel/window.py:428
+msgid "Where Is Your Music?"
+msgstr "¿Dónde está tu música?"
+
+#: jellywheel/window.py:429
+msgid ""
+"Pick artists, albums and .m3u playlists from a folder on this computer, or "
+"use the playlists of your Jellyfin server. You can change it later, for each "
+"player."
+msgstr ""
+"Elige artistas, álbumes y listas .m3u de una carpeta de este computador, o "
+"usa las listas de tu servidor Jellyfin. Lo puedes cambiar después, en cada "
+"reproductor."
+
+#: jellywheel/window.py:436
+msgid "Connect Your Player"
+msgstr "Conecta tu reproductor"
+
+#: jellywheel/window.py:437
+msgid ""
+"Plug yours in and add it. Adding it only writes its settings; nothing is "
+"deleted."
+msgstr ""
+"Conecta el tuyo y agrégalo. Agregarlo solo escribe su configuración; no se "
+"borra nada."
+
+#: jellywheel/window.py:446
+msgid "The settings are damaged"
+msgstr "La configuración está dañada"
+
+#: jellywheel/window.py:447
+#, python-brace-format
+msgid ""
+"{error}. Nothing syncs in the meantime. “Start Over” sets them aside and you "
+"choose the playlists again."
+msgstr ""
+"{error}. Mientras tanto no se sincroniza nada. «Empezar de nuevo» la guarda "
+"aparte y vuelves a elegir las listas."
+
+#: jellywheel/window.py:450
+msgid "Start Over…"
+msgstr "Empezar de nuevo…"
+
+#: jellywheel/window.py:476
+msgid "How It's Calculated"
+msgstr "Cómo se calcula"
+
+#: jellywheel/window.py:478 jellywheel/window.py:813 jellywheel/window.py:1627
+msgid "Music"
+msgstr "Música"
+
+#: jellywheel/window.py:478
+msgid "Menu Artwork and Database"
+msgstr "Carátulas de los menús y base de datos"
+
+#: jellywheel/window.py:479 jellywheel/window.py:815 jellywheel/window.py:1135
+msgid "Videos"
+msgstr "Videos"
+
+#: jellywheel/window.py:480
+msgid "= Selection Size"
+msgstr "= Lo que ocupa la selección"
+
+#: jellywheel/window.py:480 jellywheel/window.py:1756
+msgid "Disk"
+msgstr "Disco"
+
+#: jellywheel/window.py:481
+msgid "− Reserve music-sync Keeps Free"
+msgstr "− Reserva que music-sync deja libre"
+
+#: jellywheel/window.py:482
+msgid "− Rockbox and Other Non-Music Files"
+msgstr "− Rockbox y otros archivos que no son música"
+
+#: jellywheel/window.py:483
+msgid "= Space for Music"
+msgstr "= Espacio para la música"
+
+#: jellywheel/window.py:483
+msgid "Format"
+msgstr "Formato"
+
+#: jellywheel/window.py:495
+msgid "Jellywheel doesn't manage this player yet"
+msgstr "Jellywheel todavía no administra este reproductor"
+
+#: jellywheel/window.py:496
+msgid ""
+"Choose below the music that goes on it. Until then, it isn't synced and "
+"nothing on it is changed."
+msgstr ""
+"Elige abajo la música que va en él. Hasta entonces no se sincroniza ni se le "
+"cambia nada."
+
+#: jellywheel/window.py:512
+msgid "Options"
+msgstr "Opciones"
+
+#: jellywheel/window.py:514
+msgid "Syncs on its own when you plug it in"
+msgstr "Al conectarlo, se sincroniza solo"
+
+#: jellywheel/window.py:515
+msgid "Eject When Done"
+msgstr "Expulsar al terminar"
+
+#: jellywheel/window.py:515
+msgid "Ready to unplug, and it keeps charging"
+msgstr "Queda listo para desconectar y sigue cargando"
+
+#: jellywheel/window.py:520
+msgid "iPod Model Number (in the iPod's Settings → About, for example MC297)"
+msgstr ""
+"Número de modelo del iPod (en el iPod: Ajustes → Acerca de; por ejemplo, "
+"MC297)"
+
+#: jellywheel/window.py:525
+msgid "Stop Managing It"
+msgstr "Dejar de administrarlo"
+
+#: jellywheel/window.py:526
+msgid ""
+"Gives it back its settings from before Jellywheel (if it isn't plugged in, "
+"the next time you plug it in). No music is deleted."
+msgstr ""
+"Le devuelve su configuración de antes de Jellywheel (si no está conectado, "
+"la próxima vez que lo conectes). No borra música."
+
+#
+#: jellywheel/window.py:528
+msgid "Stop Managing…"
+msgstr "Dejar de administrar…"
+
+#: jellywheel/window.py:540 jellywheel/window.py:606
+msgid "Jellyfin Playlists"
+msgstr "Listas de Jellyfin"
+
+#: jellywheel/window.py:541
+msgid ""
+"Songs from the checked playlists go on this player. Playlists are created "
+"and edited in Jellyfin. On the right: how much space unchecking a playlist "
+"frees, or how much checking one adds (a song in two playlists counts once)."
+msgstr ""
+"Las canciones de las listas marcadas van a este reproductor. Las listas se "
+"crean y se editan en Jellyfin. A la derecha: cuánto espacio libera quitar "
+"una lista marcada, o cuánto ocupa poner una que no lo está (una canción que "
+"está en dos listas cuenta una vez)."
+
+#: jellywheel/window.py:547
+msgid "Couldn't Read Jellyfin"
+msgstr "No se pudo leer Jellyfin"
+
+#: jellywheel/window.py:547 jellywheel/window.py:1156
+msgid "Check the connection and reload"
+msgstr "Revisa la conexión y recarga"
+
+#: jellywheel/window.py:550 jellywheel/window.py:553
+msgid "All Playlists"
+msgstr "Todas las listas"
+
+#: jellywheel/window.py:552
+msgid "Including ones you create later, and favorites"
+msgstr "También las que crees después, y los favoritos"
+
+#: jellywheel/window.py:564
+#, python-brace-format
+msgid "{n} song · {duration} · ≈ {size} on the player"
+msgid_plural "{n} songs · {duration} · ≈ {size} on the player"
+msgstr[0] "{n} canción · {duration} · ≈ {size} en el reproductor"
+msgstr[1] "{n} canciones · {duration} · ≈ {size} en el reproductor"
+
+#: jellywheel/window.py:590
+msgid "No Playlists in Jellyfin"
+msgstr "No hay listas en Jellyfin"
+
+#: jellywheel/window.py:591
+msgid "Create them in Jellyfin: ⋮ → Add to playlist → New playlist"
+msgstr "Créalas en Jellyfin: ⋮ → Add to playlist → New playlist"
+
+#: jellywheel/window.py:603
+msgid "Music From"
+msgstr "De dónde sale la música"
+
+#: jellywheel/window.py:606
+msgid "The playlists and favorites of your Jellyfin server"
+msgstr "Las listas y los favoritos de tu servidor Jellyfin"
+
+#: jellywheel/window.py:607
+msgid "Folders on This Computer"
+msgstr "Carpetas de este computador"
+
+#: jellywheel/window.py:608
+msgid "Artists, albums and .m3u playlists in the music folder"
+msgstr "Artistas, álbumes y listas .m3u de la carpeta de la música"
+
+#: jellywheel/window.py:635
+msgid ""
+"Nothing changes on it until you choose music there. From then on, its next "
+"sync leaves only that on the player, and takes off the rest of what was "
+"synced to it."
+msgstr ""
+"No le cambia nada hasta que elijas música allí. A partir de entonces, la "
+"siguiente sincronización deja solo eso en el reproductor y quita lo demás "
+"que se le había sincronizado."
+
+#: jellywheel/window.py:638
+msgid ""
+"Its next sync leaves on the player only the music already chosen there, and "
+"takes off the rest of what was synced to it."
+msgstr ""
+"La siguiente sincronización deja en el reproductor solo la música que ya "
+"está elegida allí, y quita lo demás que se le había sincronizado."
+
+#: jellywheel/window.py:640
+msgid "What's chosen now is kept, in case you come back."
+msgstr "Lo que tienes elegido ahora se guarda, por si vuelves."
+
+#: jellywheel/window.py:641
+msgid "Use Folders on This Computer?"
+msgstr "¿Usar carpetas de este computador?"
+
+#: jellywheel/window.py:641
+msgid "Use Jellyfin Playlists?"
+msgstr "¿Usar listas de Jellyfin?"
+
+#: jellywheel/window.py:642
+msgid "Change"
+msgstr "Cambiar"
+
+#: jellywheel/window.py:650 jellywheel/window.py:1718
+#, python-brace-format
+msgid "Couldn't save: {error}"
+msgstr "No se pudo guardar: {error}"
+
+#: jellywheel/window.py:690
+msgid "Music on This Computer"
+msgstr "Música de este computador"
+
+#: jellywheel/window.py:691
+msgid ""
+"What's checked goes on this player, with whatever you add to those folders "
+"later. What you uncheck comes off it."
+msgstr ""
+"Lo marcado va en este reproductor, con lo que agregues después a esas "
+"carpetas. Lo que desmarques sale de él."
+
+#: jellywheel/window.py:694 jellywheel/window.py:1379 jellywheel/window.py:1630
+msgid "Music Folder"
+msgstr "Carpeta de la música"
+
+#: jellywheel/window.py:694 jellywheel/window.py:1631
+msgid "Not chosen"
+msgstr "Sin elegir"
+
+#: jellywheel/window.py:696 jellywheel/window.py:1633
+msgid "Choose…"
+msgstr "Elegir…"
+
+#: jellywheel/window.py:705
+msgid "Couldn't Read the Music Folder"
+msgstr "No se pudo leer la carpeta de la música"
+
+#: jellywheel/window.py:707
+msgid "Reading the music folder…"
+msgstr "Leyendo la carpeta de la música…"
+
+#: jellywheel/window.py:716
+#, python-brace-format
+msgid "“{name}” Isn't There"
+msgstr "«{name}» no está"
+
+#: jellywheel/window.py:717
+msgid ""
+"It was chosen, and it's no longer in the music folder or has no music that "
+"can be found. While it's here, nothing syncs."
+msgstr ""
+"Estaba en lo elegido y ya no está en la carpeta de la música, o no se "
+"encuentra música en ella. Mientras siga aquí, no se sincroniza."
+
+#: jellywheel/window.py:722 jellywheel/window.py:1050
+msgid "Remove"
+msgstr "Quitar"
+
+#: jellywheel/window.py:728
+#, python-brace-format
+msgid "And {n} More"
+msgid_plural "And {n} More"
+msgstr[0] "Y {n} más"
+msgstr[1] "Y {n} más"
+
+#: jellywheel/window.py:731
+#, python-brace-format
+msgid "{n} artist"
+msgid_plural "{n} artists"
+msgstr[0] "{n} artista"
+msgstr[1] "{n} artistas"
+
+#: jellywheel/window.py:733
+#, python-brace-format
+msgid "some albums of {n} artist"
+msgid_plural "some albums of {n} artists"
+msgstr[0] "algunos álbumes de {n} artista"
+msgstr[1] "algunos álbumes de {n} artistas"
+
+#: jellywheel/window.py:736 jellywheel/window.py:1426
+msgid "Artists and Albums"
+msgstr "Artistas y álbumes"
+
+#: jellywheel/window.py:736
+msgid "None chosen"
+msgstr "Nada elegido"
+
+#: jellywheel/window.py:738 jellywheel/window.py:1427
+msgid "Playlists"
+msgstr "Listas"
+
+#: jellywheel/window.py:738
+#, python-brace-format
+msgid "{n} of {total} chosen"
+msgstr "{n} de {total} elegidas"
+
+#: jellywheel/window.py:740
+msgid "No .m3u or .m3u8 files in the music folder"
+msgstr "No hay archivos .m3u ni .m3u8 en la carpeta de la música"
+
+#: jellywheel/window.py:748
+msgid "No Music in This Folder"
+msgstr "No hay música en esta carpeta"
+
+#: jellywheel/window.py:748
+msgid "Is it the right one, and is its disk connected?"
+msgstr "¿Es la correcta, y su disco está conectado?"
+
+#: jellywheel/window.py:777
+msgid "Connected"
+msgstr "Conectado"
+
+#: jellywheel/window.py:779
+msgid "Disconnected"
+msgstr "Desconectado"
+
+#: jellywheel/window.py:784
+#, python-brace-format
+msgid "Last sync: {when}"
+msgstr "Última sincronización: {when}"
+
+#: jellywheel/window.py:826
+msgid "Doesn't Fit"
+msgstr "No cabe"
+
+#: jellywheel/window.py:828
+msgid "Other Files"
+msgstr "Otros archivos"
+
+#: jellywheel/window.py:829
+msgid "Reserve"
+msgstr "Reserva"
+
+#: jellywheel/window.py:830
+msgid "Free"
+msgstr "Libre"
+
+#: jellywheel/window.py:869
+#, python-brace-format
+msgid "≈ {needed} of {available} · {n} song"
+msgid_plural "≈ {needed} of {available} · {n} songs"
+msgstr[0] "≈ {needed} de {available} · {n} canción"
+msgstr[1] "≈ {needed} de {available} · {n} canciones"
+
+#: jellywheel/window.py:872
+#, python-brace-format
+msgid ""
+"≈ {needed} · {n} song · capacity unknown: plug in the player to measure it"
+msgid_plural ""
+"≈ {needed} · {n} songs · capacity unknown: plug in the player to measure it"
+msgstr[0] ""
+"≈ {needed} · {n} canción · capacidad desconocida: conecta el reproductor "
+"para medirla"
+msgstr[1] ""
+"≈ {needed} · {n} canciones · capacidad desconocida: conecta el reproductor "
+"para medirla"
+
+#: jellywheel/window.py:879
+#, python-brace-format
+msgid ""
+"⚠ Over by ≈ {size}: music-sync will copy what fits and leave the rest out."
+msgstr ""
+"⚠ Sobran ≈ {size}: music-sync copiará lo que quepa y dejará el resto por "
+"fuera."
+
+#: jellywheel/window.py:881
+#, python-brace-format
+msgid "⚠ Over by ≈ {size}: uncheck some music. It won't sync like this."
+msgstr "⚠ Sobran ≈ {size}: desmarca algo de música. Así no se sincroniza."
+
+#. TRANSLATORS: {songs} is "2,982 songs" and {videos} is "312 videos"
+#: jellywheel/window.py:886
+#, python-brace-format
+msgid "≈ {needed} of {available} · {songs} · {videos} · ≈ {left} left"
+msgstr "≈ {needed} de {available} · {songs} · {videos} · quedan ≈ {left}"
+
+#: jellywheel/window.py:888 jellywheel/window.py:918 jellywheel/window.py:1503
+#, python-brace-format
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} canción"
+msgstr[1] "{n} canciones"
+
+#: jellywheel/window.py:889
+#, python-brace-format
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} video"
+msgstr[1] "{n} videos"
+
+#: jellywheel/window.py:892
+#, python-brace-format
+msgid ""
+"⚠ The videos go over by ≈ {size}: the ones that fit are copied, in order, "
+"and the rest are left out."
+msgstr ""
+"⚠ Los videos se pasan por ≈ {size}: se copian en orden los que caben y el "
+"resto queda fuera."
+
+#: jellywheel/window.py:896
+#, python-brace-format
+msgid "≈ {needed} of {available} · {n} song · ≈ {left} left"
+msgid_plural "≈ {needed} of {available} · {n} songs · ≈ {left} left"
+msgstr[0] "≈ {needed} de {available} · {n} canción · quedan ≈ {left}"
+msgstr[1] "≈ {needed} de {available} · {n} canciones · quedan ≈ {left}"
+
+#: jellywheel/window.py:903
+#, python-brace-format
+msgid "Format and disk as measured on {date}."
+msgstr "Formato y disco según la conexión del {date}."
+
+#: jellywheel/window.py:905
+msgid "Format and disk are assumed: plug in the player to measure them."
+msgstr "Formato y disco supuestos: conecta el reproductor para medirlos."
+
+#: jellywheel/window.py:907
+msgid "Reading how long the songs are: the size gets more exact in a moment."
+msgstr ""
+"Leyendo cuánto duran las canciones: el tamaño será más exacto en un momento."
+
+#: jellywheel/window.py:909
+msgid ""
+"⚠ The profile copies whole albums or keeps songs that left the playlists: "
+"the estimate leaves that out and falls short."
+msgstr ""
+"⚠ El perfil lleva álbumes enteros o conserva canciones que salieron de las "
+"listas: el cálculo no lo incluye y se queda corto."
+
+#: jellywheel/window.py:912
+msgid ""
+"When you change the music on a nearly full player, music-sync writes the new "
+"songs before deleting the old ones: if they don't fit, first sync with some "
+"music removed, then add the new."
+msgstr ""
+"Al cambiar la música con el reproductor casi lleno, music-sync escribe lo "
+"nuevo antes de borrar lo que sale: si no cabe, sincroniza primero quitando "
+"música y después agrega la nueva."
+
+#: jellywheel/window.py:920
+#, python-brace-format
+msgid "{n} converted to MP3 {quality}"
+msgid_plural "{n} converted to MP3 {quality}"
+msgstr[0] "{n} se convierte a MP3 {quality}"
+msgstr[1] "{n} se convierten a MP3 {quality}"
+
+#: jellywheel/window.py:923
+#, python-brace-format
+msgid "{n} that music-sync doesn't copy (WMA or another format)"
+msgid_plural "{n} that music-sync doesn't copy (WMA or another format)"
+msgstr[0] "{n} que music-sync no copia (WMA u otro formato)"
+msgstr[1] "{n} que music-sync no copia (WMA u otro formato)"
+
+#: jellywheel/window.py:926
+msgid "MP3 as is"
+msgstr "MP3 tal cual"
+
+#: jellywheel/window.py:927
+msgid "AAC as is"
+msgstr "AAC tal cual"
+
+#: jellywheel/window.py:927
+msgid "AAC to MP3"
+msgstr "AAC a MP3"
+
+#: jellywheel/window.py:928
+msgid "FLAC to ALAC"
+msgstr "FLAC a ALAC"
+
+#: jellywheel/window.py:929
+msgid "FLAC as is"
+msgstr "FLAC tal cual"
+
+#: jellywheel/window.py:929
+#, python-brace-format
+msgid "FLAC to MP3 {quality}"
+msgstr "FLAC a MP3 {quality}"
+
+#: jellywheel/window.py:932
+#, python-brace-format
+msgid ""
+"{n} video, converted for the player: what the converted ones take, and at "
+"most {rate} for the rest"
+msgid_plural ""
+"{n} videos, converted for the player: what the converted ones take, and at "
+"most {rate} for the rest"
+msgstr[0] ""
+"{n} video, convertido para el reproductor: lo que ocupan los ya convertidos "
+"y como mucho {rate} los demás"
+msgstr[1] ""
+"{n} videos, convertidos para el reproductor: lo que ocupan los ya "
+"convertidos y como mucho {rate} los demás"
+
+#: jellywheel/window.py:935
+#, python-brace-format
+msgid "{size}/min"
+msgstr "{size}/min"
+
+#: jellywheel/window.py:941
+msgid "not measured: plug in the player"
+msgstr "sin medir: conecta el reproductor"
+
+#: jellywheel/window.py:948
+#, python-brace-format
+msgid "{music} · {size} disk"
+msgstr "{music} · disco de {size}"
+
+#: jellywheel/window.py:955
+msgid "frees"
+msgstr "libera"
+
+#: jellywheel/window.py:959
+msgid "doesn't fit"
+msgstr "no cabe"
+
+#: jellywheel/window.py:960
+#, python-brace-format
+msgid "+{size} (over by {over})"
+msgstr "+{size} (sobrarían {over})"
+
+#: jellywheel/window.py:964
+msgid "adds"
+msgstr "agregaría"
+
+#: jellywheel/window.py:990 jellywheel/window.py:1257
+msgid "The settings are damaged: the change wasn't saved."
+msgstr "La configuración está dañada: no se guardó el cambio."
+
+#: jellywheel/window.py:1006
+msgid "Start Over?"
+msgstr "¿Empezar de nuevo?"
+
+#: jellywheel/window.py:1007
+msgid ""
+"The damaged settings are moved aside, not deleted. Then you choose the "
+"playlists of each player again."
+msgstr ""
+"La configuración dañada se aparta, no se borra. Después eliges otra vez las "
+"listas de cada reproductor."
+
+#: jellywheel/window.py:1009
+msgid "Start Over"
+msgstr "Empezar de nuevo"
+
+#: jellywheel/window.py:1013
+#, python-brace-format
+msgid "The damaged settings were moved to {path}"
+msgstr "La configuración dañada quedó en {path}"
+
+#
+#: jellywheel/window.py:1022
+msgid "Video Playlist Deleted in Jellyfin"
+msgstr "Lista de video borrada en Jellyfin"
+
+#: jellywheel/window.py:1022
+msgid "Playlist Deleted in Jellyfin"
+msgstr "Lista borrada en Jellyfin"
+
+#: jellywheel/window.py:1023
+#, python-brace-format
+msgid ""
+"It was chosen (id {id}) and no longer exists: while it's here, no videos "
+"sync. Remove it."
+msgstr ""
+"Estaba elegida (id {id}) y ya no existe: mientras siga aquí, los videos no "
+"se sincronizan. Quítala."
+
+#: jellywheel/window.py:1025
+#, python-brace-format
+msgid ""
+"It was chosen (id {id}) and no longer exists: while it's here, nothing "
+"syncs. Remove it, or choose the new one if you created it again."
+msgstr ""
+"Estaba elegida (id {id}) y ya no existe: mientras siga aquí, no se "
+"sincroniza. Quítala, o elige la nueva si la volviste a crear."
+
+#
+#: jellywheel/window.py:1028
+#, python-brace-format
+msgid "Video Playlist “{name}” Deleted in Jellyfin"
+msgstr "Lista de video «{name}» borrada en Jellyfin"
+
+#: jellywheel/window.py:1029
+#, python-brace-format
+msgid "Playlist “{name}” Deleted in Jellyfin"
+msgstr "Lista «{name}» borrada en Jellyfin"
+
+#: jellywheel/window.py:1031
+msgid ""
+"It was chosen and no longer exists, but there's a new video playlist with "
+"the same name. While this one is here, no videos sync."
+msgstr ""
+"Estaba elegida y ya no existe, pero hay una lista de video nueva con el "
+"mismo nombre. Mientras esta siga aquí, los videos no se sincronizan."
+
+#: jellywheel/window.py:1034
+msgid ""
+"It was chosen and no longer exists, but there's a new playlist with the same "
+"name. While this one is here, nothing syncs."
+msgstr ""
+"Estaba elegida y ya no existe, pero hay una lista nueva con el mismo nombre. "
+"Mientras esta siga aquí, no se sincroniza."
+
+#: jellywheel/window.py:1037
+msgid ""
+"It was chosen and no longer exists: while it's here, no videos sync. Remove "
+"it."
+msgstr ""
+"Estaba elegida y ya no existe: mientras siga aquí, los videos no se "
+"sincronizan. Quítala."
+
+#: jellywheel/window.py:1039
+msgid ""
+"It was chosen and no longer exists: while it's here, nothing syncs. Remove "
+"it, or check another one."
+msgstr ""
+"Estaba elegida y ya no existe: mientras siga aquí, no se sincroniza. "
+"Quítala, o marca otra."
+
+#: jellywheel/window.py:1046
+msgid "Choose the New One"
+msgstr "Elegir la nueva"
+
+#: jellywheel/window.py:1065
+msgid ""
+"It gets back its settings from before Jellywheel, and Jellywheel stops "
+"syncing it. No music is deleted."
+msgstr ""
+"Recupera su configuración de antes de Jellywheel, y Jellywheel deja de "
+"sincronizarlo. No se borra música."
+
+#: jellywheel/window.py:1068
+msgid ""
+"It isn't plugged in: the next time you plug it in, it gets back its settings "
+"from before Jellywheel instead of syncing. No music is deleted."
+msgstr ""
+"No está conectado: la próxima vez que lo conectes recupera su configuración "
+"de antes de Jellywheel, en vez de sincronizarse. No se borra música."
+
+#
+#: jellywheel/window.py:1070
+#, python-brace-format
+msgid "Stop Managing {player}?"
+msgstr "¿Dejar de administrar {player}?"
+
+#
+#: jellywheel/window.py:1070
+msgid "Stop Managing"
+msgstr "Dejar de administrar"
+
+#: jellywheel/window.py:1080
+#, python-brace-format
+msgid "couldn't do it: {error}"
+msgstr "no se pudo: {error}"
+
+#: jellywheel/window.py:1090
+msgid "Model number saved."
+msgstr "Número de modelo guardado."
+
+#: jellywheel/window.py:1136
+#, python-brace-format
+msgid ""
+"Music videos from Jellyfin, converted for the iPod (320×240) and copied to "
+"its “{folder}” folder after the music, for a firmware that plays videos from "
+"folders, such as ProkBox5g. Apple's firmware doesn't see them. Jellywheel "
+"only removes the videos it copied."
+msgstr ""
+"Videoclips de Jellyfin, convertidos para el iPod (320×240) y copiados a su "
+"carpeta «{folder}» después de la música, para un firmware que reproduce "
+"videos desde carpetas, como ProkBox5g. El firmware de Apple no los ve. "
+"Jellywheel solo quita los videos que copió."
+
+#: jellywheel/window.py:1141
+msgid "Copy Videos"
+msgstr "Copiar videos"
+
+#
+#: jellywheel/window.py:1149
+msgid "Also in Apple's Firmware"
+msgstr "También en el firmware de Apple"
+
+#: jellywheel/window.py:1150
+#, python-brace-format
+msgid ""
+"In Videos → Music Videos. They go in Apple's database instead of the "
+"“{folder}” folder: one copy, which ProkBox5g also finds."
+msgstr ""
+"En Videos → Videos musicales. Van en la base de datos de Apple en vez de la "
+"carpeta «{folder}»: una sola copia, que ProkBox5g también encuentra."
+
+#
+#: jellywheel/window.py:1156
+msgid "Couldn't Read the Videos in Jellyfin"
+msgstr "No se pudieron leer los videos de Jellyfin"
+
+#: jellywheel/window.py:1165
+#, python-brace-format
+msgid "{n} video · {duration} · ≈ {size} on the player"
+msgid_plural "{n} videos · {duration} · ≈ {size} on the player"
+msgstr[0] "{n} video · {duration} · ≈ {size} en el reproductor"
+msgstr[1] "{n} videos · {duration} · ≈ {size} en el reproductor"
+
+#
+#: jellywheel/window.py:1175
+msgid "No Video Playlists in Jellyfin"
+msgstr "No hay listas de video en Jellyfin"
+
+#
+#: jellywheel/window.py:1176
+msgid ""
+"Create one in Jellyfin with music videos: ⋮ → Add to playlist → New playlist"
+msgstr ""
+"Crea una en Jellyfin con videoclips: ⋮ → Add to playlist → New playlist"
+
+#: jellywheel/window.py:1177
+msgid "Favorite Videos"
+msgstr "Videos favoritos"
+
+#: jellywheel/window.py:1179
+msgid "The videos marked as favorite in the checked libraries"
+msgstr "Los videos marcados como favoritos en las bibliotecas marcadas"
+
+#: jellywheel/window.py:1187
+#, python-brace-format
+msgid "{n} favorite"
+msgid_plural "{n} favorites"
+msgstr[0] "{n} favorito"
+msgstr[1] "{n} favoritos"
+
+#: jellywheel/window.py:1197
+#, python-brace-format
+msgid "{n} Video Chosen"
+msgid_plural "{n} Videos Chosen"
+msgstr[0] "{n} video elegido"
+msgstr[1] "{n} videos elegidos"
+
+#: jellywheel/window.py:1198
+#, python-brace-format
+msgid ""
+"≈ {size} on the player. Converted videos are kept on this computer (up to "
+"{cache}) so they aren't converted again."
+msgstr ""
+"≈ {size} en el reproductor. Los videos convertidos se guardan en este "
+"computador (hasta {cache}) para no convertirlos otra vez."
+
+#: jellywheel/window.py:1225
+msgid "Working out what would change…"
+msgstr "Calculando qué cambiaría…"
+
+#: jellywheel/window.py:1240
+msgid "Choose what to sync first."
+msgstr "Primero elige qué sincronizar."
+
+#: jellywheel/window.py:1245
+#, python-brace-format
+msgid "What would change on {player}"
+msgstr "Qué cambiaría en {player}"
+
+#: jellywheel/window.py:1264
+msgid "Stop"
+msgstr "Detener"
+
+#: jellywheel/window.py:1266
+msgid "Stop safely: what was copied stays, the rest is copied next time"
+msgstr ""
+"Detiene de forma segura: lo que ya se copió se queda y el resto se copia la "
+"próxima vez"
+
+#: jellywheel/window.py:1275
+msgid "Stopping safely…"
+msgstr "Deteniendo de forma segura…"
+
+#: jellywheel/window.py:1289
+msgid "Sent to the tray icon: watch its notifications."
+msgstr "Pedido al ícono de la barra: mira sus avisos."
+
+#: jellywheel/window.py:1291
+msgid "The tray icon isn't running, and it's the one that syncs."
+msgstr "El ícono de la barra no está corriendo: es el que sincroniza."
+
+#: jellywheel/window.py:1292
+msgid "Start It"
+msgstr "Iniciarlo"
+
+#: jellywheel/window.py:1311
+msgid ""
+"Puts your music on an iPod or a music player, from Jellyfin playlists or "
+"from folders, and keeps it in sync when you plug it in."
+msgstr ""
+"Pone tu música en un iPod o un reproductor, desde listas de Jellyfin o desde "
+"carpetas, y la mantiene al día cuando lo conectas."
+
+#
+#. TRANSLATORS: credit for the program that does the syncing
+#: jellywheel/window.py:1314
+msgid "Syncing by"
+msgstr "Sincronización a cargo de"
+
+#: jellywheel/window.py:1336
+msgid ""
+"This is the first sync of this player from here. Songs listed as removed are "
+"deleted from it. Continue only if this is what you want."
+msgstr ""
+"Es la primera sincronización de este reproductor desde aquí. Las canciones "
+"que salen como quitadas se borran de él. Continúa solo si es lo que quieres."
+
+#: jellywheel/window.py:1358
+#, python-brace-format
+msgid ""
+"Couldn't reach Jellyfin at {address}. Check the address and that the server "
+"is running."
+msgstr ""
+"No se pudo llegar a Jellyfin en {address}. Revisa la dirección y que el "
+"servidor esté encendido."
+
+#
+#: jellywheel/window.py:1366
+msgid "Jellyfin rejected the API key."
+msgstr "Jellyfin rechazó la API key."
+
+#: jellywheel/window.py:1368
+#, python-brace-format
+msgid "There's no Jellyfin user called {user}."
+msgstr "No hay ningún usuario de Jellyfin llamado {user}."
+
+#: jellywheel/window.py:1369 jellywheel/window.py:1372
+msgid "Jellyfin answered with an error (details in the log)."
+msgstr "Jellyfin respondió con un error (detalles en el registro)."
+
+#: jellywheel/window.py:1373
+#, python-brace-format
+msgid "Connected to {address} · {n} playlist"
+msgid_plural "Connected to {address} · {n} playlists"
+msgstr[0] "Conectado a {address} · {n} lista"
+msgstr[1] "Conectado a {address} · {n} listas"
+
+#: jellywheel/window.py:1416
+msgid "Choose Music"
+msgstr "Elegir música"
+
+#: jellywheel/window.py:1432
+msgid "Search artists, albums and playlists"
+msgstr "Buscar artistas, álbumes y listas"
+
+#: jellywheel/window.py:1506
+msgid "Can't be read"
+msgstr "No se puede leer"
+
+#: jellywheel/window.py:1508
+#, python-brace-format
+msgid "{n} more isn't in the music folder"
+msgid_plural "{n} more aren't in the music folder"
+msgstr[0] "{n} más no está en la carpeta de la música"
+msgstr[1] "{n} más no están en la carpeta de la música"
+
+#: jellywheel/window.py:1513
+#, python-brace-format
+msgid "{n} album"
+msgid_plural "{n} albums"
+msgstr[0] "{n} álbum"
+msgstr[1] "{n} álbumes"
+
+#: jellywheel/window.py:1610
+msgid ""
+"Only for players that take Jellyfin playlists; leave it empty if you choose "
+"the music from folders. Create the API key in Jellyfin: Dashboard → API "
+"Keys. It's saved only for your user."
+msgstr ""
+"Solo para reproductores que usan listas de Jellyfin; déjalo vacío si eliges "
+"la música de carpetas. La API key se crea en Jellyfin: Panel de control → "
+"Claves de API. Se guarda solo para tu usuario."
+
+#: jellywheel/window.py:1613
+msgid "Home Address (e.g. http://jellyfin.local:8096)"
+msgstr "Dirección en la casa (p. ej. http://jellyfin.local:8096)"
+
+#: jellywheel/window.py:1614
+msgid "Remote Address (optional)"
+msgstr "Dirección desde afuera (opcional)"
+
+#: jellywheel/window.py:1615
+msgid "Jellyfin User"
+msgstr "Usuario de Jellyfin"
+
+#: jellywheel/window.py:1616
+msgid "API Key (saved: leave it empty to keep it)"
+msgstr "API key (guardada: déjala vacía para conservarla)"
+
+#: jellywheel/window.py:1617
+msgid "API Key"
+msgstr "API key"
+
+#: jellywheel/window.py:1620
+msgid "Test Connection"
+msgstr "Probar la conexión"
+
+#: jellywheel/window.py:1620
+msgid "Not tested"
+msgstr "Sin probar"
+
+#: jellywheel/window.py:1621
+msgid "Test"
+msgstr "Probar"
+
+#: jellywheel/window.py:1628
+msgid ""
+"The folder with your library, on this computer or a network mount. With "
+"Jellyfin, the same one Jellyfin reads. Jellywheel only reads it."
+msgstr ""
+"La carpeta con tu biblioteca, en este computador o en un montaje de red. Con "
+"Jellyfin, la misma que lee Jellyfin. Jellywheel solo la lee."
+
+#: jellywheel/window.py:1639
+msgid "Language"
+msgstr "Idioma"
+
+#: jellywheel/window.py:1641
+msgid "Automatic (system)"
+msgstr "Automático (sistema)"
+
+#: jellywheel/window.py:1643
+msgid "Interface Language"
+msgstr "Idioma de la interfaz"
+
+#: jellywheel/window.py:1651
+msgid "Startup"
+msgstr "Inicio"
+
+#: jellywheel/window.py:1652
+msgid "Start When You Log In"
+msgstr "Arrancar al iniciar sesión"
+
+#: jellywheel/window.py:1653
+msgid "Needed to sync players when you plug them in"
+msgstr "Hace falta para sincronizar los reproductores al conectarlos"
+
+#: jellywheel/window.py:1661
+msgid "Save"
+msgstr "Guardar"
+
+#: jellywheel/window.py:1683
+msgid "The address, the user or the API key is missing"
+msgstr "Faltan la dirección, el usuario o la API key"
+
+#: jellywheel/window.py:1685
+msgid "Testing…"
+msgstr "Probando…"
+
+#: jellywheel/window.py:1702
+msgid ""
+"Jellyfin needs an address, the user and the API key (or leave it all empty)."
+msgstr ""
+"Jellyfin necesita una dirección, el usuario y la API key (o deja todo vacío)."
+
+#: jellywheel/window.py:1706
+msgid "Choose the music folder: without it nothing can be copied."
+msgstr "Elige la carpeta de la música: sin ella no se puede copiar nada."
+
+#: jellywheel/window.py:1743
+msgid "Other iPod with Apple's firmware"
+msgstr "Otro iPod con el firmware de Apple"
+
+#: jellywheel/window.py:1743
+msgid "Player with Rockbox (folders)"
+msgstr "Reproductor con Rockbox (carpetas)"
+
+#: jellywheel/window.py:1744
+msgid "Folder-based player"
+msgstr "Reproductor de carpetas"
+
+#: jellywheel/window.py:1752
+msgid "Add Player"
+msgstr "Agregar reproductor"
+
+#: jellywheel/window.py:1757
+msgid ""
+"Connected disks that aren't players yet. If yours isn't listed, plug it in "
+"and wait a few seconds."
+msgstr ""
+"Los discos conectados que todavía no son reproductores. Si no aparece, "
+"conéctalo y espera unos segundos."
+
+#: jellywheel/window.py:1760
+msgid "Name"
+msgstr "Nombre"
+
+#: jellywheel/window.py:1761
+msgid "Type"
+msgstr "Tipo"
+
+#: jellywheel/window.py:1765
+msgid ""
+"A settings file is written to it (.musicsync/). No music is deleted or "
+"copied until you choose its music and sync it."
+msgstr ""
+"Se le escribe un archivo de configuración (.musicsync/). No se borra ni se "
+"copia música hasta que elijas la suya y lo sincronices."
+
+#: jellywheel/window.py:1771
+msgid "Add"
+msgstr "Agregar"
+
+#: jellywheel/window.py:1817
+msgid "Couldn't list the disks"
+msgstr "No se pudieron listar los discos"
+
+#: jellywheel/window.py:1817
+msgid "No new disks connected"
+msgstr "No hay discos nuevos conectados"
+
+#: jellywheel/window.py:1818
+msgid "Plug it in: it shows up here in a few seconds."
+msgstr "Conéctalo: aparece aquí en unos segundos."
+
+#: jellywheel/window.py:2011
+msgid "The tray icon was off: it's on again."
+msgstr "El ícono de la barra estaba apagado: ya se encendió."
+
+#: jellywheel/window.py:2012
+msgid "Couldn't start the tray icon, and it's the one that syncs."
+msgstr "No se pudo encender el ícono de la barra, y es el que sincroniza."

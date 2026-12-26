@@ -1,0 +1,64 @@
+name: I tried it and it worked / Lo probé y funcionó
+description: One minute. This is how the compatibility table grows, above all for Windows and Mac. / Un minuto. Así crece la tabla de compatibilidad, sobre todo en Windows y Mac.
+title: "[worked] "
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: System / Sistema
+      options:
+        - Windows
+        - macOS, Apple Silicon (M1 or later / o posterior)
+        - macOS, Intel
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of the system and of Jellywheel / Versiones del sistema y de Jellywheel
+      placeholder: macOS 15.5, Jellywheel 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: iPod or player / iPod o reproductor
+      description: "On an iPod, the model number is under Settings → About. Leave out the serial number. / En un iPod, el número de modelo está en Ajustes → Acerca de. No pongas el número de serie."
+      placeholder: iPod classic 160 GB, MC297
+    validations:
+      required: true
+  - type: dropdown
+    id: firmware
+    attributes:
+      label: Firmware
+      options:
+        - Apple's original / El original de Apple
+        - ProkBox5g
+        - Rockbox
+        - Not an iPod, or I don't know / No es un iPod, o no sé
+    validations:
+      required: true
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: What you checked / Qué comprobaste
+      description: Tick only what you saw yourself. / Marca solo lo que viste.
+      options:
+        - label: The sync finished / La sincronización terminó
+        - label: The songs show up in the player's menus and play / Las canciones aparecen en los menús del reproductor y suenan
+        - label: The covers show up / Aparecen las carátulas
+        - label: It was ejected, and a second sync also worked / Se expulsó, y una segunda sincronización también funcionó
+        - label: The music came from folders / La música salió de carpetas
+        - label: The music came from Jellyfin / La música salió de Jellyfin
+        - label: The iPod was formatted on a Mac (HFS+) / El iPod estaba formateado en un Mac (HFS+)
+  - type: input
+    id: credit
+    attributes:
+      label: Name for the "Confirmed by" column / Nombre para la columna «Confirmado por»
+      description: Optional. Leave it empty to stay out of the list. / Opcional. Déjalo vacío para no aparecer.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything odd? / ¿Algo raro?
+      description: Optional. This page is public. / Opcional. Esta página es pública.

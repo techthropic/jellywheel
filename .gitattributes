@@ -1,0 +1,5 @@
+* text=auto
+# (run by bash on Windows too, where Git may turn the ends of lines into ones it cannot read)
+*.sh text eol=lf
+*.bmp binary
+*.png binary

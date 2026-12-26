@@ -1,0 +1,115 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy gettext ffmpeg python3-gi python3-jeepney python3-pil gir1.2-gtk-3.0 gir1.2-gtk-4.0 \
+            gir1.2-adw-1 gir1.2-notify-0.7 gir1.2-ayatanaappindicator3-0.1 libgpod4 xvfb dosfstools
+      - run: msgfmt -c --statistics -o /dev/null po/es.po
+      - name: Tests, with libgpod
+        run: xvfb-run -a python3 tests/all.py
+      - name: The iPod tests again, without libgpod, on a FAT32 disk
+        run: |
+          truncate -s 600M /tmp/fat.img && mkfs.vfat -F 32 /tmp/fat.img
+          sudo mkdir /mnt/fat && sudo mount -o loop,uid=$(id -u),gid=$(id -g) /tmp/fat.img /mnt/fat
+          TMPDIR=/mnt/fat MUSICSYNC_IPOD_BACKEND=pygpod python3 tests/all.py -j 2 Ipod 0014
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          update: true
+          pacboy: >-
+            python:p python-gobject:p python-pillow:p python-six:p python-tzdata:p python-pip:p gtk4:p libadwaita:p ffmpeg:p
+            librsvg:p gettext-tools:p pyinstaller:p nsis:p
+      - shell: msys2 {0}
+        run: python -m pip install --break-system-packages --no-deps pystray==0.19.5
+      - name: Tests
+        shell: pwsh
+        run: |
+          $bin = "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin"
+          $env:PATH = "$bin;$env:PATH"
+          Remove-Item Env:MSYSTEM -ErrorAction SilentlyContinue   # (setup-msys2 sets it; Python would use / in paths)
+          & "$bin\python.exe" tests\all.py
+          exit $LASTEXITCODE
+      - name: Installer
+        shell: msys2 {0}
+        run: packaging/windows/build.sh
+      - name: Install it, try the program, and remove it
+        shell: pwsh
+        run: |
+          Remove-Item Env:MSYSTEM -ErrorAction SilentlyContinue
+          $setup = Get-ChildItem dist\Jellywheel-Setup-*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList "/S" -Wait
+          $app = "$env:LOCALAPPDATA\Programs\Jellywheel"
+          python packaging\smoke.py "$app\Jellywheel.exe"
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Process "$app\Uninstall.exe" -ArgumentList "/S _?=$app" -Wait
+          if (Test-Path "$app\Jellywheel.exe") { throw "the program is still there" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/Jellywheel-Setup-*
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          brew install --quiet gtk4 libadwaita pygobject3 adwaita-icon-theme ffmpeg librsvg gettext
+          "$(brew --prefix pygobject3)/libexec/bin/python3" --version 2>/dev/null || true
+          py="$(ls -d "$(brew --prefix)"/opt/python@3.*/bin/python3.* | grep -E 'python3\.[0-9]+$' | sort -V | tail -1)"
+          "$py" -m venv --system-site-packages .venv
+          . .venv/bin/activate
+          pip install -q pyinstaller pillow six pyobjc-framework-Quartz
+          pip install -q --no-deps pystray==0.19.5
+          python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw; print("libadwaita", Adw.VERSION_S)'
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Tests
+        run: python3 tests/all.py
+      - name: The iPod tests again, on FAT32 and HFS+ disks
+        run: |
+          for fs in "MS-DOS FAT32" "HFS+J"; do
+            hdiutil create -quiet -size 600m -fs "$fs" -volname JWTEST -ov /tmp/t.dmg
+            hdiutil attach -quiet /tmp/t.dmg
+            TMPDIR=/Volumes/JWTEST python3 tests/all.py -j 2 Ipod 0014
+            hdiutil detach -quiet /Volumes/JWTEST
+          done
+      - name: App
+        run: packaging/macos/build.sh
+      - name: Try the program
+        run: |
+          hdiutil attach -quiet dist/*.dmg
+          cp -R /Volumes/Jellywheel/Jellywheel.app /tmp/
+          hdiutil detach -quiet /Volumes/Jellywheel
+          python3 packaging/smoke.py /tmp/Jellywheel.app/Contents/MacOS/Jellywheel
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}
+          path: dist/*.dmg*
