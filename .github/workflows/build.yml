@@ -113,3 +113,26 @@ jobs:
         with:
           name: ${{ matrix.os }}
           path: dist/*.dmg*
+
+  # A tag v* leaves the Windows installer in a draft of its release: nobody else sees it until someone publishes it
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows
+          path: files
+      - run: |
+          cd files
+          sha256sum -c ./*.sha256
+          [ -f "Jellywheel-Setup-${TAG#v}.exe" ] || { echo "the tag isn't the version of the installer" >&2; exit 1; }
+          gh release create "$TAG" --draft --verify-tag --title "Jellywheel ${TAG#v}" --notes "$(cat ./*.sha256)" ./*
