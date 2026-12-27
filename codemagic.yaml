@@ -1,0 +1,71 @@
+# Builds the macOS disk image on Codemagic, started by hand (no "triggering": a push starts nothing). The same steps as the
+# macos job of .github/workflows/build.yml, for when GitHub has no Mac free. Made on macOS 15, so it opens on 15 or newer.
+workflows:
+  macos:
+    name: macOS disk image
+    instance_type: mac_mini_m2
+    max_build_duration: 75
+    environment:
+      xcode: 16.4   # (the image with macOS 15)
+    scripts:
+      - name: Homebrew and Python packages
+        script: |
+          set -euo pipefail
+          sw_vers; uname -m
+          brew update --quiet
+          brew install --quiet gtk4 libadwaita pygobject3 adwaita-icon-theme ffmpeg librsvg gettext
+          py="$(ls -d "$(brew --prefix)"/opt/python@3.*/bin/python3.* | grep -E 'python3\.[0-9]+$' | sort -V | tail -1)"
+          "$py" -m venv --system-site-packages .venv
+          . .venv/bin/activate
+          pip install -q pyinstaller pillow six pyobjc-framework-Quartz
+          pip install -q --no-deps pystray==0.19.5
+          python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw; print("libadwaita", Adw.VERSION_S)'
+      - name: App
+        script: |
+          set -euo pipefail
+          . .venv/bin/activate
+          packaging/macos/build.sh
+      # (each check runs even if another failed, and the last step fails if any of them did. perl: a Mac has no "timeout")
+      - name: Try the program
+        ignore_failure: true
+        script: |
+          set -euo pipefail
+          . .venv/bin/activate
+          . packaging/macos/retry.sh
+          retry hdiutil attach dist/*.dmg
+          cp -R /Volumes/Jellywheel/Jellywheel.app /tmp/
+          retry hdiutil detach /Volumes/Jellywheel
+          perl -e 'alarm shift; exec @ARGV' 600 python3 packaging/smoke.py /tmp/Jellywheel.app/Contents/MacOS/Jellywheel
+          touch build/ok-program
+      - name: Tests
+        ignore_failure: true
+        script: |
+          set -euo pipefail
+          . .venv/bin/activate
+          perl -e 'alarm shift; exec @ARGV' 1200 python3 tests/all.py
+          touch build/ok-tests
+      - name: The iPod tests again, on a FAT32 disk
+        ignore_failure: true
+        script: |
+          set -euo pipefail
+          . .venv/bin/activate
+          perl -e 'alarm shift; exec @ARGV' 600 packaging/macos/test-on.sh "MS-DOS FAT32"
+          touch build/ok-fat32
+      - name: The iPod tests again, on an HFS+ disk
+        ignore_failure: true
+        script: |
+          set -euo pipefail
+          . .venv/bin/activate
+          perl -e 'alarm shift; exec @ARGV' 600 packaging/macos/test-on.sh "HFS+J"
+          touch build/ok-hfs
+      - name: Result
+        script: |
+          failed=0
+          for check in program tests fat32 hfs; do
+            if [ -f "build/ok-$check" ]; then echo "$check: ok"; else echo "$check: FAILED"; failed=1; fi
+          done
+          cat dist/*.sha256
+          exit $failed
+    artifacts:
+      - dist/*.dmg
+      - dist/*.dmg.sha256
