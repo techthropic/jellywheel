@@ -1,5 +1,6 @@
-# Builds the macOS disk image on Codemagic, started by hand (no "triggering": a push starts nothing). The same steps as the
-# macos job of .github/workflows/build.yml, for when GitHub has no Mac free. Made on macOS 15, so it opens on 15 or newer.
+# Builds and tests the macOS disk image on Codemagic, started by hand (no "triggering": a push starts nothing). GitHub's
+# free Macs were hardly ever available. Made on macOS 15, so it opens on 15 or newer; Apple Silicon only, because Homebrew
+# no longer builds GTK for Intel.
 workflows:
   macos:
     name: macOS disk image

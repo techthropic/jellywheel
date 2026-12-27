@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  # (only a pull request's older run is cancelled: ours may be waiting for a Mac)
+  # (only a pull request's older run is cancelled)
   group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
@@ -73,56 +73,7 @@ jobs:
           name: windows
           path: dist/Jellywheel-Setup-*
 
-  # Apple Silicon only: Homebrew no longer builds GTK for Intel. The image made on macOS 15 is the one to publish; the one
-  # made on 26 only opens on 26 or newer
-  macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-26]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-      - run: |
-          brew install --quiet gtk4 libadwaita pygobject3 adwaita-icon-theme ffmpeg librsvg gettext
-          py="$(ls -d "$(brew --prefix)"/opt/python@3.*/bin/python3.* | grep -E 'python3\.[0-9]+$' | sort -V | tail -1)"
-          "$py" -m venv --system-site-packages .venv
-          . .venv/bin/activate
-          pip install -q pyinstaller pillow six pyobjc-framework-Quartz
-          pip install -q --no-deps pystray==0.19.5
-          python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw; print("libadwaita", Adw.VERSION_S)'
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      # (a Mac is hard to get: each step runs even if another failed, to learn the most from it)
-      - name: App
-        id: app
-        run: packaging/macos/build.sh
-      - name: Try the program
-        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
-        timeout-minutes: 15
-        run: |
-          . packaging/macos/retry.sh
-          retry hdiutil attach dist/*.dmg
-          cp -R /Volumes/Jellywheel/Jellywheel.app /tmp/
-          retry hdiutil detach /Volumes/Jellywheel
-          python3 packaging/smoke.py /tmp/Jellywheel.app/Contents/MacOS/Jellywheel
-      - name: Tests
-        if: ${{ !cancelled() }}
-        timeout-minutes: 20
-        run: python3 tests/all.py
-      - name: The iPod tests again, on a FAT32 disk
-        if: ${{ !cancelled() }}
-        timeout-minutes: 15
-        run: packaging/macos/test-on.sh "MS-DOS FAT32"
-      - name: The iPod tests again, on an HFS+ disk
-        if: ${{ !cancelled() }}
-        timeout-minutes: 15
-        run: packaging/macos/test-on.sh "HFS+J"
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
-        with:
-          name: ${{ matrix.os }}${{ job.status != 'success' && '-failed' || '' }}
-          path: dist/*.dmg*
+  # macOS is built and tested on Codemagic, by hand: codemagic.yaml (GitHub's free Macs were hardly ever available)
 
   # A tag v* leaves the Windows installer in a draft of its release: nobody else sees it until someone publishes it
   draft:
