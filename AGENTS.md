@@ -2,7 +2,7 @@
 
 **Jellywheel: Put your music on an old iPod without iTunes, and keep it up to date.** It's a desktop app (Python, GTK 4) that
 copies music to iPods and other players from Jellyfin playlists (the recommended way) or from folders on the computer. It's
-made for GNOME; Windows gets the same window (macOS isn't out yet). It carries its own patched copy of music-sync, which does the syncing:
+made for GNOME; Windows and macOS (a beta) get the same window. It carries its own patched copy of music-sync, which does the syncing:
 don't replace it with the original, which lacks those changes. The person may not be a programmer: use their words, one step at
 a time.
 
@@ -16,8 +16,8 @@ a time.
 
 ## Getting it running
 
-1. **Windows:** they download the installer from the releases page and follow [README.md](README.md). **macOS: there is no
-   download yet**, and it has never run on a Mac; say so. The warning
+1. **Windows:** they download the installer from the releases page and follow [README.md](README.md). **macOS is a
+   beta** for Apple Silicon and macOS 15 or newer, never tried with a real iPod; say so. The warning
    about an unknown developer is expected, because it isn't signed. Offer to check the SHA-256. Don't tell them to turn off
    SmartScreen, Gatekeeper or their antivirus.
 2. **Linux:** `./install.sh`, from the desktop session, without `sudo`. It names missing packages; let the person run the

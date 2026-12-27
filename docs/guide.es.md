@@ -156,7 +156,7 @@ Get-FileHash .\Jellywheel-Setup-<version>.exe
 ```
 
 ```bash
-# macOS (todavía no sale), en Terminal, desde la carpeta de la descarga
+# macOS, en Terminal, desde la carpeta de la descarga
 shasum -a 256 Jellywheel-<version>-arm64.dmg
 ```
 

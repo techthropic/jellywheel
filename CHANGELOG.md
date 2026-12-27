@@ -19,7 +19,8 @@ First public version.
 ### Not tested yet, and known limits
 
 - Tested with real iPods on Linux (iPod Video 5G and 5.5G) and, once, on Windows (5.5G).
-- **The macOS version isn't out yet.** Its code is included, but it has never been built or run on a Mac.
-- The Windows version isn't signed.
+- **The macOS version is a beta**, added on 2026-12-27, for Apple Silicon and macOS 15 or newer. It passes the automatic tests
+  on a Mac, and nobody has tried it with a real iPod.
+- The Windows and macOS versions aren't signed.
 - iPod nano 5th generation and later, and the shuffle, don't work on Windows or macOS.
 - iPods formatted on a Mac (HFS+) only work with the macOS version, and haven't been tried with a real one.

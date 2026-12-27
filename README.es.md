@@ -5,12 +5,12 @@
 **Pon tu música en un iPod viejo sin iTunes, y mantenla al día.** Marca tus listas de Jellyfin, o artistas y álbumes de una
 carpeta. Después de la primera vez, basta con conectar el iPod.
 
-Para quien tiene un iPod de rueda guardado en un cajón. En Linux y Windows; la versión para Mac viene en camino.
+Para quien tiene un iPod de rueda guardado en un cajón. En Linux, Windows y Mac.
 
 <img src="data/screenshots/demo-es.gif" width="520" alt="Demo: se marcan tres listas de Jellyfin en Jellywheel, se oprime Sincronizar ahora y el iPod queda con 28 canciones">
 
 > **Estado: temprano.** Una persona lo usa en Linux con dos iPod Video. La versión de Windows es nueva.
-> La de macOS todavía no sale: nunca ha corrido en un Mac.
+> La de macOS es una **beta**: pasa las pruebas automáticas en un Mac, pero nadie ha sincronizado un iPod real con ella.
 > [Qué dispositivos se han probado](#dispositivos) · [Qué borra una sincronización](#antes-de-sincronizar-qué-borra)
 
 ## Cómo funciona
@@ -28,12 +28,12 @@ necesitas ninguna cuenta.
 Escribe la base de datos de música de Apple, así que las canciones aparecen en los menús normales del iPod, y también sirve
 con iPods que usan [otro firmware](#firmware). Además copia a reproductores que funcionan como memoria USB.
 
-**Pensado para GNOME.** Está hecho con GTK 4 y libadwaita, y en Linux con GNOME nació y se usa a diario. En Windows la
-ventana es la misma, y en macOS también lo será.
+**Pensado para GNOME.** Está hecho con GTK 4 y libadwaita, y en Linux con GNOME nació y se usa a diario. En Windows y
+macOS la ventana es la misma.
 
 ## ¿Es lo que buscas?
 
-- **Sí**, si quieres poner música en un iPod Video, classic, nano o mini sin iTunes, desde Linux o Windows; pasar
+- **Sí**, si quieres poner música en un iPod Video, classic, nano o mini sin iTunes, desde Linux, Windows o Mac; pasar
   listas de Jellyfin a un iPod; o llenar un iPod que usa Rockbox o ProkBox5g.
 - **No**, si tienes un iPod touch o un iPhone, o tu música está en Apple Music o Spotify, que solo suena en sus apps.
 - **Quizá te sirva más otra cosa:** [iOpenPod](https://github.com/therealsavi/iOpenPod) administra a mano todo el iPod, con
@@ -47,11 +47,11 @@ La descarga está en la [página de versiones](https://github.com/techthropic/je
 | Sistema | Descarga |
 |---|---|
 | Windows | `Jellywheel-Setup-<version>.exe` |
-| macOS | [todavía no sale](#macos) |
+| macOS (beta) | `Jellywheel-<version>-arm64.dmg`: Apple Silicon (M1 o posterior), macOS 15 o más nuevo |
 | Linux | sin descarga: [se instala desde el código](#linux) |
 
-La versión de Windows **no está firmada**, porque el certificado para firmarla se paga cada año. Windows te va a avisar
-que no sabe quién la hizo. El aviso quiere decir justo eso; no quiere decir que haya encontrado algo malo.
+Las versiones de Windows y macOS **no están firmadas**, porque firmarlas se paga cada año. El sistema te va a avisar
+que no sabe quién las hizo. El aviso quiere decir justo eso; no quiere decir que haya encontrado algo malo.
 Si quieres estar seguro de que el archivo es el que se publicó aquí, [compruébalo](docs/guide.es.md#comprobar-la-descarga) antes
 de abrirlo.
 
@@ -64,12 +64,12 @@ de abrirlo.
 
 ### macOS
 
-**Todavía no hay descarga.** El código para Mac está escrito, pero no se ha construido ni probado en uno. Será para
-Apple Silicon (M1 o posterior): las bibliotecas que necesita ya no se hacen para los Mac Intel. Para saber cuándo sale,
-oprime **Watch → Custom → Releases** arriba en esta página. Si tienes un Mac y quieres ayudar,
-`packaging/macos/build.sh` la construye y dice qué necesita.
+**Es una beta.** Se construyó y se probó en un Mac en la nube: abre, convierte música y sincroniza con iPods simulados.
+**Nadie la ha probado todavía con un iPod real ni en su propio Mac.** Si lo haces,
+[cuéntanos cómo te fue](https://github.com/techthropic/jellywheel/issues/new/choose).
 
-Cuando salga, tampoco estará firmada:
+Necesitas Apple Silicon (M1 o posterior) y macOS 15 o más nuevo. No hay versión para los Mac Intel: las bibliotecas que
+necesita ya no se hacen para ellos.
 
 1. Abre el `.dmg` y arrastra **Jellywheel** a **Aplicaciones**.
 2. Ábrelo. macOS dice que no lo puede verificar: cierra ese mensaje sin mover la app a la Papelera.
@@ -213,7 +213,7 @@ La misma sincronización sirve para el firmware de Apple y para el otro: un iPod
 |---|---|
 | **Linux** | ✅ Con iPods reales, en uso diario en Ubuntu 24.04 con GNOME. Otros escritorios: sin probar |
 | **Windows 11** | 🧪 En una máquina virtual, con un iPod Video real (5.5G) que ya tenía música y videos: se agregaron canciones y no cambió nada más. Jellyfin en Windows: sin probar |
-| **macOS** | ⏳ Todavía no sale. **Nunca ha corrido en un Mac**, así que la columna de macOS de arriba es lo que esperamos |
+| **macOS** | 🧪 Beta. En un Mac en la nube (Apple Silicon, macOS 15.5): abre, y las pruebas automáticas pasan con iPods simulados, en FAT32 y HFS+. **Nunca con un iPod real**, así que la columna de macOS de arriba es lo que esperamos |
 
 - **Los iPods formateados en un Mac (HFS+)** solo funcionan con la versión de macOS, y eso es beta: nunca se ha probado con
   uno real. En Windows y Linux, el iPod tiene que estar en formato de Windows (FAT32). Cambiar el formato lo borra.
