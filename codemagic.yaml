@@ -12,6 +12,8 @@ workflows:
         script: |
           set -euo pipefail
           sw_vers; uname -m
+          # (the machine comes with taps we don't use, and one of them no longer exists: "brew update" fails on it)
+          for tap in $(brew tap | grep -v '^homebrew/' || true); do brew untap --force "$tap" || true; done
           brew update --quiet
           brew install --quiet gtk4 libadwaita pygobject3 adwaita-icon-theme ffmpeg librsvg gettext
           py="$(ls -d "$(brew --prefix)"/opt/python@3.*/bin/python3.* | grep -E 'python3\.[0-9]+$' | sort -V | tail -1)"
