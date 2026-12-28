@@ -74,4 +74,5 @@ def main(exe, pictures=None):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")      # (Windows writes to a pipe in its old code page)
     sys.exit(main(*map(os.path.abspath, sys.argv[1:3])))
