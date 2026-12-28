@@ -18,6 +18,10 @@ if sys.platform == "darwin":
     # En un Mac, GTK dibuja con el OpenGL viejo de Apple. Donde no hay tarjeta gráfica (una máquina virtual), la primera
     # ventana tardaba 28 s y luego se congelaba; con cairo, 0,4 s. Es también la única forma probada en macOS.
     os.environ.setdefault("GSK_RENDERER", "cairo")
+    # Con cairo, las letras del sistema de Apple salen cortadas por arriba; con las de FreeType, completas.
+    os.environ.setdefault("PANGOCAIRO_BACKEND", "fc")
+    os.environ.setdefault("FONTCONFIG_FILE", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                                          "data", "macos", "fonts.conf"))
 
 import gi  # noqa: E402
 

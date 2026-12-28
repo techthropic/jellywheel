@@ -224,6 +224,11 @@ def main(args, romper=None):
         GLib.timeout_add(20, tic)
         if not Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).has_icon(core.APP_ID):
             fallas.append("the program's icon isn't there")
+        pc = v.get_pango_context()
+        informe["letters"] = [type(pc.get_font_map()).__name__,
+                              pc.load_font(pc.get_font_description()).describe().to_string()]
+        if mac and not (informe["letters"][0].endswith("FcFontMap") and informe["letters"][1].startswith("Helvetica")):
+            fallas.append(f"the letters aren't the ones in data/macos/fonts.conf: {informe['letters']}")
         pausa(1)
         if romper:
             romper(v)
@@ -275,7 +280,9 @@ def main(args, romper=None):
                 informe["menu_opens_with_a_click"] = f"{type(e).__name__}: {e}"
             if informe["menu_opens_with_a_click"] is not True:
                 fallas.append("a click doesn't open the menu")
-        menu.popup()
+        if not menu.get_popover().get_mapped():
+            menu.get_popover().set_autohide(False)      # (otra ventana que tome el foco lo cerraría antes de la foto)
+            menu.popup()
         pausa(.6)
         foto(menu.get_popover(), "7-menu", "Preferences", "Log")
         menu.popdown()

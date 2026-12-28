@@ -35,6 +35,7 @@ a = Analysis(                                                     # noqa: F821
                    *collect_submodules("musicsync"), *collect_submodules("pygpod"),
                    "pystray._darwin" if MAC else "pystray._win32"],
     datas=[(at("data", "icons"), "data/icons"), (at("data", "players"), "data/players"),
+           *([(at("data", "macos"), "data/macos")] if MAC else []),
            (at("build", "locale"), "locale"), (at("build", "licenses"), "licenses"), (at("LICENSE"), "."),
            *((at("vendor", d, f), "vendor/" + d) for d, f in (("music-sync", "LICENSE"), ("music-sync", "CHANGES.md"),
                                                               ("pygpod", "LICENSE"), ("pygpod", "README.md")))],
