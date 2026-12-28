@@ -46,6 +46,7 @@ body:
       label: What runs on it / Qué sistema tiene
       options:
         - Apple's firmware / Firmware de Apple
+        - ProkBox5g
         - Rockbox
         - Another one, or not an iPod / Otro, o no es un iPod
         - I don't know / No sé
@@ -74,8 +75,8 @@ body:
       label: Log / Registro
       description: |
         In the window's menu: **Log**. Copy the part from the time it happened.
-        ⚠ **Read it first and remove what you don't want to publish**: this page is public, and the log can have names of songs, playlists and folders, and your Jellyfin server's address. Never paste the API key.
+        ⚠ **Read it first and remove what you don't want to publish**: this page is public, and the log can have names of songs, playlists and folders, and your Jellyfin or Audiobookshelf server's address. Never paste the API key.
 
         En el menú de la ventana: **Registro**. Copia la parte de cuando pasó.
-        ⚠ **Léelo antes y quita lo que no quieras publicar**: esta página es pública, y el registro puede traer nombres de canciones, listas y carpetas, y la dirección de tu servidor Jellyfin. Nunca pegues la API key.
+        ⚠ **Léelo antes y quita lo que no quieras publicar**: esta página es pública, y el registro puede traer nombres de canciones, listas y carpetas, y la dirección de tu servidor de Jellyfin o Audiobookshelf. Nunca pegues la API key.
       render: text

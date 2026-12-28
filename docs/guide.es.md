@@ -6,8 +6,10 @@
 - [Qué cambia en el reproductor](#qué-cambia-en-el-reproductor)
 - [Cómo calcula el espacio](#cómo-calcula-el-espacio)
 - [Detener, desconectar y expulsar](#detener-desconectar-y-expulsar)
+- [Podcasts y audiolibros](#podcasts-y-audiolibros)
 - [Videoclips](#videoclips)
 - [Problemas y soluciones](#problemas-y-soluciones)
+- [Comprobar la descarga](#comprobar-la-descarga)
 - [Dónde se guarda cada cosa](#dónde-se-guarda-cada-cosa)
 
 ## Elegir la música
@@ -40,7 +42,7 @@ las que crees después.
 - Las reproducciones y los favoritos del iPod vuelven a Jellyfin en cada sincronización, y los de Jellyfin van al iPod.
 - No sincroniza si no se puede llegar a Jellyfin, o si se borró una lista elegida. La ventana muestra su nombre y ofrece
   quitarla, o usar la nueva si creaste otra con el mismo nombre.
-- La API key se guarda en un archivo de este computador, sin cifrar. Jellyfin les da a estas llaves control total del
+- La clave de API se guarda en un archivo de este computador, sin cifrar. Jellyfin les da a estas claves control total del
   servidor: crea una solo para Jellywheel, para poder revocarla aparte.
 
 ## Qué cambia en el reproductor
@@ -57,7 +59,8 @@ las que crees después.
   canción o una lista que elijas, se usa el tuyo, y la vista previa lo dice.
 - **Las carátulas** salen de la carpeta del álbum (`cover`, `folder` o `front`, en `.jpg`, `.jpeg` o `.png`) o, si no hay,
   de la imagen que trae la primera canción del álbum. Las imágenes que solo tiene Jellyfin no se usan.
-- Se agregan dos carpetas ocultas: `.musicsync` (la configuración y lo que se copió) y, si usas videos, `.jellywheel`.
+- Se agregan dos carpetas ocultas: `.musicsync` (la configuración y lo que se copió) y, si usas videos, podcasts o
+  audiolibros, `.jellywheel`.
 - Qué se borra está explicado en [el README](../README.es.md#antes-de-sincronizar-qué-borra).
 
 ## Cómo calcula el espacio
@@ -86,6 +89,94 @@ suspende igual.
 Al terminar expulsa el reproductor, salvo que apagues **Expulsar al terminar**. En Rockbox, la pantalla de USB sigue hasta
 que desconectas el cable, aunque ya esté expulsado: cuando Jellywheel dice que se puede, desconéctalo.
 
+## Podcasts y audiolibros
+
+**Es nuevo.** En un iPod Video real (5G, en Linux) se copiaron dos episodios de podcast desde Audiobookshelf, se
+reprodujeron en ProkBox y el firmware de Apple los mostró con su portada. Uno se oyó hasta el final en el firmware de Apple: la siguiente
+sincronización lo quitó, lo marcó como terminado en Audiobookshelf y puso el que seguía. Usar una carpeta y los audiolibros
+solo se han probado en iPods simulados. La sección está apagada hasta que enciendas
+**Copiar podcasts y audiolibros**. Van después de la música, así que el reproductor también necesita tener música elegida.
+
+Salen de uno de dos lugares. Jellywheel no descarga podcasts de internet por su cuenta.
+
+| | Audiobookshelf | Una carpeta de este computador |
+|---|---|---|
+| Podcasts | los episodios más recientes sin terminar de cada uno que marques: 3, o el número que elijas | todos los episodios de la carpeta |
+| Audiolibros | los que marques, enteros | los que marques, enteros |
+| Lo que terminas | sale solo y queda marcado como terminado en Audiobookshelf | se queda hasta que lo quites |
+
+[Audiobookshelf](https://www.audiobookshelf.org) es un servidor gratuito para tus propios podcasts y audiolibros, que
+recuerda lo que ya oíste. Las opciones automáticas lo necesitan.
+
+### Configurar Audiobookshelf
+
+1. En Audiobookshelf, ve a Configuración → Claves API y crea una clave para tu propio usuario: lo que terminas se marca en
+   el usuario dueño de la clave.
+2. En las **Preferencias** de Jellywheel, escribe la dirección del servidor y la clave, oprime **Probar** y luego **Guardar**.
+3. En la página del reproductor, enciende **Copiar podcasts y audiolibros** y marca los tuyos.
+
+<img src="../data/screenshots/8-audiobookshelf-es.png" width="460" alt="Preferencias: la dirección y la clave de API de Audiobookshelf y, debajo, las carpetas de podcasts y de audiolibros">
+
+Jellywheel solo lee tu biblioteca y marca lo que terminas: nunca borra ni cambia nada más en el servidor. Los archivos se descargan
+del servidor, así que no necesitas su carpeta. La clave se guarda en este computador, sin cifrar.
+
+### Usar una carpeta
+
+Elige en **Preferencias** una carpeta de podcasts, una de audiolibros o las dos, y oprime **Guardar**. Jellywheel solo las lee.
+
+```
+Podcasts/                     Audiolibros/
+  Un podcast/                   Un libro.m4b
+    Episodio 1.mp3              Un autor/
+    Episodio 2.mp3                Otro libro/
+                                    01.mp3
+                                    02.mp3
+```
+
+Cada carpeta es un podcast o un libro, y un archivo suelto también. Los libros pueden ir además dentro de una carpeta con su
+autor. Un libro de varios discos puede tener una carpeta para cada uno (`CD 1`, `CD 2`).
+
+### Dónde aparecen
+
+- **En un iPod con el firmware de Apple:** en sus menús de podcasts y de audiolibros, no entre las canciones.
+- **Con [ProkBox5g](https://github.com/prokbox/prokbox5g):** también en sus menús Podcasts y Audiobooks. Es la misma copia.
+- **Con Rockbox:** no tiene menús para ellos. Los archivos dicen `Podcast` o `Audiobook` como género.
+- **En un reproductor que funciona como memoria USB:** en las carpetas `Podcasts` y `Audiobooks`, con una carpeta por
+  podcast o libro.
+
+Los archivos MP3 y AAC (`.mp3`, `.m4a`, `.m4b`) por lo general van tal cual, y casi todos los demás formatos se convierten
+a MP3. Lo que no cabe se deja por fuera; un libro va entero o no va. Si detienes la sincronización
+o el servidor deja de responder a mitad de un libro, lo copiado se queda y la siguiente sincronización agrega el resto.
+
+### Cuándo sale algo
+
+Solo sale lo que copió Jellywheel, y nunca por viejo:
+
+- **Con los dos:** cuando lo desmarcas. Si pasas al otro lugar, lo que venía del primero sale cuando hayas marcado algo en
+  el nuevo.
+- **Con Audiobookshelf:** cuando lo terminas, en el reproductor o allá, cuando episodios más nuevos lo sacan del número
+  que elegiste (espera a que el nuevo ya esté en el reproductor o, si no caben los dos, listo para copiarse: si esa copia se corta, llega en la siguiente sincronización) o cuando allá se borra un episodio que no has empezado. Un episodio que ya empezaste se queda hasta que lo termines. Un libro de varios archivos está terminado
+  cuando los oíste todos.
+- **Con una carpeta:** cuando borras un episodio de la carpeta de su podcast. Para quitar un podcast o un libro entero,
+  desmárcalo antes de borrarlo.
+
+**Si Audiobookshelf o la carpeta no se pueden leer, o están vacíos, no sale nada.** Pasa lo mismo si un podcast o un libro
+que marcaste ya no está: la ventana lo muestra, y nada de esto se sincroniza hasta que oprimas **Quitar**. Apagar el
+interruptor deja en el reproductor lo que ya se copió.
+
+### Para que cuente lo que oyes en ProkBox5g o Rockbox
+
+Esos dos solo anotan lo que oyes si su registro de reproducción está encendido, y viene apagado. **Mientras esté apagado,
+los episodios que termines ahí no salen solos**; igual puedes marcarlos como terminados en Audiobookshelf. El firmware de
+Apple no necesita nada.
+
+- **ProkBox5g:** no tiene un menú para esto. Abre `.rockbox/config.cfg` en el iPod con un editor de texto y deja la línea
+  `play log: on`. Después reinicia el iPod.
+- **Rockbox:** Settings → Playback Settings → Logging, o la misma línea.
+
+Un episodio o un archivo de un libro cuenta como terminado al 90 % si le faltan 10 minutos o menos, o en su último minuto
+si dura 10 minutos o más.
+
 ## Videoclips
 
 Solo para reproductores que toman su música de Jellyfin, y para iPods que reproducen video. La sección **Videos** está
@@ -95,6 +186,11 @@ bibliotecas.
 - Después de la música, cada video se convierte a 320×240 y se copia a la carpeta `Music Videos` del reproductor. Ahí los
   encuentra un firmware que reproduce videos desde carpetas, como [ProkBox5g](https://github.com/prokbox/prokbox5g) en el
   iPod Video. **El firmware de Apple no los ve ahí.**
+- Cada lista de video que marcaste se escribe además en la carpeta `Video Playlists` del reproductor, en el orden de
+  Jellyfin. Un firmware que no conozca esa carpeta la ignora; los videos funcionan igual. Todavía ningún firmware
+  publicado la lee. Si cambias a mano uno de esos archivos, desde ahí es tuyo: Jellywheel no lo vuelve a tocar, y
+  escribe el suyo al lado, con un número.
+- Si apagas **Copiar videos**, los videos y las listas que ya están en el reproductor se quedan ahí.
 - Con **También en el firmware de Apple**, van en cambio a la base de datos de Apple, y aparecen en Videos → Videos
   musicales.
 - Los videos convertidos se guardan en el computador, hasta 5 GB, para no convertirlos otra vez.
@@ -140,6 +236,11 @@ python3 -m jellywheel musicsync ipod-restore "nombre del iPod" "nombre de la cop
 
 Esto devuelve la lista de las canciones, no las canciones. Después, sincroniza otra vez.
 
+### ProkBox5g muestra un nombre de cuatro letras en 0:00
+
+Pasa si oprimes reproducir justo después de que una sincronización quitó el episodio que estaba sonando: ProkBox5g todavía lo
+recuerda, pero el archivo ya no está. Reinicia el iPod (mantén oprimidos Menú y el botón central hasta que la pantalla se apague).
+
 ### Reportar un problema
 
 Abre un [reporte](https://github.com/techthropic/jellywheel/issues/new/choose) y agrega el registro (**Registro**, en el
@@ -162,13 +263,14 @@ shasum -a 256 Jellywheel-<version>-arm64.dmg
 
 ## Dónde se guarda cada cosa
 
-Nada de esto se borra al desinstalar, para poder usarlo otra vez. **`music-sync` tiene la API key de Jellyfin.**
+Nada de esto se borra al desinstalar, para poder usarlo otra vez. **`music-sync` tiene la clave de API de Jellyfin, y
+`jellywheel`, la de Audiobookshelf.**
 
 | | Windows | macOS | Linux |
 |---|---|---|---|
-| Configuración de Jellywheel | `%APPDATA%\jellywheel` | `~/Library/Application Support/jellywheel` | `~/.config/jellywheel` |
+| Configuración de Jellywheel, Audiobookshelf y su clave de API | `%APPDATA%\jellywheel` | `~/Library/Application Support/jellywheel` | `~/.config/jellywheel` |
 | Registro | `%LOCALAPPDATA%\jellywheel\state` | `~/Library/Application Support/jellywheel/state` | `~/.local/state/jellywheel` |
-| Carpeta de música, Jellyfin y API key | `%APPDATA%\music-sync` | `~/Library/Application Support/music-sync` | `~/.config/music-sync` |
+| Carpeta de música, Jellyfin y clave de API | `%APPDATA%\music-sync` | `~/Library/Application Support/music-sync` | `~/.config/music-sync` |
 | Copias de las bases de datos de los iPods | `%LOCALAPPDATA%\music-sync\data` | `~/Library/Application Support/music-sync/data` | `~/.local/share/music-sync` |
 | Archivos temporales y videos convertidos | `%LOCALAPPDATA%\jellywheel\cache`, `%LOCALAPPDATA%\music-sync\cache` | `~/Library/Caches/jellywheel`, `~/Library/Caches/music-sync` | `~/.cache/jellywheel`, `~/.cache/music-sync` |
 

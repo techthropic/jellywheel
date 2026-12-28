@@ -3,7 +3,7 @@
 **English** · [Español](README.es.md)
 
 **Put your music on an old iPod without iTunes, and keep it up to date.** Tick your Jellyfin playlists, or artists and albums
-from a folder. After the first time, plugging the iPod in is enough.
+from a folder. After the first time, plugging the iPod in is enough. It can carry your podcasts and audiobooks too.
 
 For anyone with a click-wheel iPod in a drawer. On Linux, Windows and Mac.
 
@@ -11,6 +11,7 @@ For anyone with a click-wheel iPod in a drawer. On Linux, Windows and Mac.
 
 > **Status: early.** One person uses it on Linux with two iPod Videos. The Windows version is new.
 > The macOS version is a **beta**: it passes the automatic tests on a Mac, but nobody has synced a real iPod with it yet.
+> Podcasts are new: tried on one real iPod. Audiobooks haven't been tried on any yet.
 > [Which devices have been tested](#devices) · [What a sync deletes](#before-you-sync-what-it-deletes)
 
 ## How it works
@@ -28,6 +29,14 @@ account needed.
 It writes Apple's own music database, so the songs show up in the iPod's normal menus, and it works with iPods that run
 [another firmware](#firmware) too. It also copies to players that work as a USB drive.
 
+**Podcasts and audiobooks too, if you want.** They come from [Audiobookshelf](https://www.audiobookshelf.org), a free server
+you run at home that keeps your podcasts and audiobooks and remembers what you've heard: the newest unfinished episodes go
+on the player, and what you finish comes off by itself. Without it, they come from a folder on your computer, and you
+manage them by hand. With ProkBox5g or Rockbox, [turn on their play log first](docs/guide.md#so-that-what-you-hear-in-prokbox5g-or-rockbox-counts). [How it works, and what's been
+tried](docs/guide.md#podcasts-and-audiobooks).
+
+<img src="data/diagrams/episode-en.png" width="820" alt="The newest unfinished episodes go on the iPod; the ones you finish come off, are marked as finished in Audiobookshelf, and the next one takes their place">
+
 **Made for GNOME.** It's built with GTK 4 and libadwaita, and Linux with GNOME is where it was born and is used every day.
 Windows and macOS get the same window.
 
@@ -37,8 +46,9 @@ Windows and macOS get the same window.
   to sync Jellyfin playlists to an iPod; or to fill an iPod that runs Rockbox or ProkBox5g.
 - **No**, if you have an iPod touch or an iPhone, or your music is in Apple Music or Spotify, which is locked to their apps.
 - **Something else may suit you better:** [iOpenPod](https://github.com/therealsavi/iOpenPod) manages the whole iPod by hand,
-  podcasts included. [Subpod](https://codeberg.org/rfranco/subpod) syncs iPods from Jellyfin and other servers as
-  a background service, set up from a terminal. Jellywheel is for choosing in a window and then just plugging in.
+  and finds and downloads podcasts on its own, which Jellywheel doesn't do.
+  [Subpod](https://codeberg.org/rfranco/subpod) syncs iPods from Jellyfin and other servers as a background service, set up
+  from a terminal. Jellywheel is for choosing in a window and then just plugging in.
 
 ## Install
 
@@ -73,7 +83,8 @@ longer made for them.
 1. Open the `.dmg` and drag **Jellywheel** to **Applications**.
 2. Open it. macOS says it can't verify it: close that message without moving the app to the Trash.
 3. Go to **System Settings → Privacy & Security**, scroll down to the message about Jellywheel and click **Open
-   Anyway**. macOS asks you to confirm, and may ask for your password. This is only needed the first time.
+   Anyway**. macOS asks you to confirm, and may ask for your password. You may have to do this again after
+   updating.
 
 If macOS asks whether Jellywheel can use files on a removable or network drive, allow it: the iPod is one.
 
@@ -90,6 +101,14 @@ cd ~/.local/share/jellywheel/app
 Run it from your desktop session and without `sudo`. If something is missing, it names the packages and gives you the
 command to install them. The details are in [Jellywheel on Linux](docs/linux.md).
 
+### Updating
+
+Close Jellywheel's window first. Your settings, your players and what you chose are kept.
+
+- **Windows:** run the new installer over the old version.
+- **macOS:** quit from the icon in the menu bar, drag the new app to **Applications** and choose **Replace**.
+- **Linux:** `cd ~/.local/share/jellywheel/app && git pull && ./install.sh`
+
 ## First steps
 
 ### 1. Say where your music is
@@ -97,8 +116,8 @@ command to install them. The details are in [Jellywheel on Linux](docs/linux.md)
 <img src="data/screenshots/1-source-en.png" width="400" alt="The first screen, with two buttons: Folders on This Computer and Jellyfin Playlists"> <img src="data/screenshots/2-jellyfin-en.png" width="400" alt="Preferences: Jellyfin's address, user and API key, the connection test, and the music folder">
 
 - **Jellyfin Playlists…**: enter your server's address, your user and an API key (in Jellyfin: Dashboard → API Keys), and
-  press **Test**. Then choose the music folder: **the same one Jellyfin reads**, opened from this computer. If it's on
-  another machine, connect it first as a network drive.
+  press **Test**. Then choose the music folder: **the same one Jellyfin reads**, opened from this computer, and press
+  **Save**. If it's on another machine, connect it first as a network drive.
 - **Folders on This Computer…**: choose your music folder. It should have a folder per artist, with a folder per album
   inside. That's all the setup there is.
 
@@ -114,6 +133,13 @@ Playlists from Jellyfin, or artists and albums from your folder. It shows how mu
 fits.
 
 <img src="data/screenshots/4-choose-jellyfin-en.png" width="400" alt="Jellyfin playlists with a checkbox each, and the room they take or free"> <img src="data/screenshots/4-choose-folders-en.png" width="400" alt="Artists and albums from a folder, with the total at the bottom">
+
+**Podcasts and audiobooks**, if you want them: write Audiobookshelf's address and an API key in **Preferences**, or choose a
+folder there, and press **Save**. Then turn on **Copy Podcasts and Audiobooks** in the player's page, and tick yours. The
+player needs some music chosen too.
+[Step by step](docs/guide.md#podcasts-and-audiobooks).
+
+<img src="data/screenshots/7-podcasts-en.png" width="400" alt="Podcasts and audiobooks from Audiobookshelf, with a checkbox each and how many episodes of each podcast to keep on the player">
 
 ### 4. Look before you sync
 
@@ -154,6 +180,8 @@ music folder, or take them out of the playlist. Your computer's music is never c
 - **Files in the iPod's hidden `iPod_Control/Music` folder that its database doesn't list are deleted**, because they're
   taken for leftovers of an interrupted sync. Don't keep files of your own there. If the database is missing or empty (a
   damaged iPod), it refuses to sync, so you can rescue the music first.
+- **Podcasts and audiobooks** that Jellywheel copied come off when you untick them, and, with Audiobookshelf, when you
+  finish them or newer episodes take their place. [The details](docs/guide.md#when-something-comes-off).
 - **Don't sync the same iPod with iTunes or the Finder as well.** They may offer to erase it and start over.
 - Before each sync of an iPod, a copy of its database is saved on your computer. It's the list of songs, not the songs
   themselves: keep the originals.
@@ -213,6 +241,8 @@ The same sync works for Apple's firmware and for the other one, so an iPod with 
   On Windows and Linux, the iPod has to be in Windows format (FAT32). Changing the format erases it.
 - **Music videos** are optional and need Jellyfin; they can't be chosen from folders. See
   [the guide](docs/guide.md#music-videos).
+- **Podcasts** were tried on one real iPod Video, on Linux. **Audiobooks** only pass the automatic tests with simulated iPods:
+  nobody has tried them on a real one.
 
 **Did you try it? [It worked](https://github.com/techthropic/jellywheel/issues/new?template=it-worked.yml) · [It didn't, or something else](https://github.com/techthropic/jellywheel/issues/new/choose)**. Both help just as much: a failure with
 its details is what gets the next iPod working.
@@ -227,13 +257,14 @@ and deletes no music.
   to the Trash.
 - **Linux:** run `./install.sh uninstall` from its folder.
 
-**The music stays on the player.** Your settings stay on the computer, **including the Jellyfin API key**, along with the
-log and the copies of the iPods' databases. [Where each thing is](docs/guide.md#where-things-are-kept), if you want to
-delete it by hand. You can also revoke the key in Jellyfin.
+**The music stays on the player.** Your settings stay on the computer, **including the Jellyfin and
+Audiobookshelf API keys**, along with the log and the copies of the iPods' databases.
+[Where each thing is](docs/guide.md#where-things-are-kept), if you want to delete it by hand. You can also revoke each key in its server.
 
 ## More
 
-- [Guide](docs/guide.md): how choosing works, videos, space, ejecting, problems and where things are kept.
+- [Guide](docs/guide.md): how choosing works, podcasts and audiobooks, videos, space, ejecting, problems and where
+  things are kept.
 - [Jellywheel on Linux](docs/linux.md): packages, the service, updating.
 - [Contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md). Using an AI assistant? Point it at [AGENTS.md](AGENTS.md).
 

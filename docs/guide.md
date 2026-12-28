@@ -6,8 +6,10 @@
 - [What it changes on the player](#what-it-changes-on-the-player)
 - [How it works out the space](#how-it-works-out-the-space)
 - [Stopping, unplugging and ejecting](#stopping-unplugging-and-ejecting)
+- [Podcasts and audiobooks](#podcasts-and-audiobooks)
 - [Music videos](#music-videos)
 - [Problems and solutions](#problems-and-solutions)
+- [Check the download](#check-the-download)
 - [Where things are kept](#where-things-are-kept)
 
 ## Choosing the music
@@ -54,7 +56,8 @@ favorites and the ones you create later.
   song or playlist you choose, yours is used, and the preview says so.
 - **Covers** come from the album's folder (`cover`, `folder` or `front`, as `.jpg`, `.jpeg` or `.png`) or, without one,
   from the picture inside the album's first song. Images that only Jellyfin has aren't used.
-- Two hidden folders are added: `.musicsync` (settings and what was copied) and, if you use videos, `.jellywheel`.
+- Two hidden folders are added: `.musicsync` (settings and what was copied) and, if you use videos, podcasts
+  or audiobooks, `.jellywheel`.
 - What gets deleted is explained in [the README](../README.md#before-you-sync-what-it-deletes).
 
 ## How it works out the space
@@ -82,6 +85,92 @@ anyway.
 When it finishes, it ejects the player, unless you turn off **Eject When Done**. On Rockbox, the USB screen stays until
 you unplug the cable, even after ejecting: once Jellywheel says you can, unplug it.
 
+## Podcasts and audiobooks
+
+**New.** On a real iPod Video (5G, on Linux), two podcast episodes from Audiobookshelf were copied, played in ProkBox and
+listed with their covers by Apple's firmware. One was heard to the end in Apple's firmware: the next sync took it off, marked it as finished in
+Audiobookshelf and put on the next one. A folder as the source, and audiobooks, have only been tried on simulated iPods. The section is off until you turn on **Copy Podcasts and
+Audiobooks**. They go after the music, so the player needs some music chosen too.
+
+They come from one of two places. Jellywheel doesn't download podcasts from the internet by itself.
+
+| | Audiobookshelf | A folder on this computer |
+|---|---|---|
+| Podcasts | the newest unfinished episodes of each one you tick: 3, or the number you choose | every episode in the folder |
+| Audiobooks | the ones you tick, whole | the ones you tick, whole |
+| What you finish | comes off by itself, and is marked as finished in Audiobookshelf | stays until you take it off |
+
+[Audiobookshelf](https://www.audiobookshelf.org) is a free server for your own podcasts and audiobooks, which remembers what
+you've heard. The automatic options need it.
+
+### Setting up Audiobookshelf
+
+1. In Audiobookshelf, go to Settings → API Keys and create a key for your own user: what you finish is marked for the user
+   the key belongs to.
+2. In Jellywheel's **Preferences**, write the server's address and the key, press **Test**, and then **Save**.
+3. In the player's page, turn on **Copy Podcasts and Audiobooks**, and tick yours.
+
+<img src="../data/screenshots/8-audiobookshelf-en.png" width="460" alt="Preferences: Audiobookshelf's address and API key, and below, the podcast and audiobook folders">
+
+Jellywheel only reads your library and marks what you finish: it never deletes or changes anything else there. The files are
+downloaded from the server, so you don't need its folder. The key is stored on this computer, unencrypted.
+
+### Using a folder
+
+Choose a podcast folder, an audiobook folder or both in **Preferences**, and press **Save**. Jellywheel only reads them.
+
+```
+Podcasts/                     Audiobooks/
+  A podcast/                    A book.m4b
+    Episode 1.mp3               An author/
+    Episode 2.mp3                 Another book/
+                                    01.mp3
+                                    02.mp3
+```
+
+Each folder is a podcast or a book, and so is a loose file. Books can also be inside a folder for their author. A book
+in several discs can have a folder for each (`CD 1`, `CD 2`).
+
+### Where they show up
+
+- **On an iPod with Apple's firmware:** in its Podcasts and Audiobooks menus, not among the songs.
+- **With [ProkBox5g](https://github.com/prokbox/prokbox5g):** also in its Podcasts and Audiobooks menus. It's the same copy.
+- **With Rockbox:** it has no menus for them. The files say `Podcast` or `Audiobook` as their genre.
+- **On a player that works as a USB drive:** in the `Podcasts` and `Audiobooks` folders, with a folder for each podcast or
+  book.
+
+MP3 and AAC files (`.mp3`, `.m4a`, `.m4b`) usually go as they are, and most other formats are converted to MP3. What
+doesn't fit is left out; a book goes whole or not at all. If you stop a sync, or the server goes away halfway through a
+book, the files already copied stay and the next sync adds the rest.
+
+### When something comes off
+
+Only what Jellywheel copied, and never because of its age:
+
+- **With both:** when you untick it. If you switch to the other place, what came from the first one comes off once you've
+  ticked something in the new one.
+- **With Audiobookshelf:** when you finish it, on the player or there, when newer episodes push it out of the number you
+  chose (it waits until the new one is on the player or, without room for both, ready to be copied: if that copy is cut short, it arrives with the next sync), or when an episode you haven't started is deleted there. An episode you've started stays until you finish it. A book in several files is finished when you've heard
+  all of them.
+- **With a folder:** when you delete an episode from its podcast's folder. To take off a whole podcast or book, untick it
+  before deleting it.
+
+**If Audiobookshelf or the folder can't be read, or is empty, nothing comes off.** The same if a podcast or book you ticked
+is no longer there: the window shows it, and none of this syncs until you press **Remove**. Turning off the switch
+leaves on the player what was already copied.
+
+### So that what you hear in ProkBox5g or Rockbox counts
+
+Those two only write down what you hear if their play log is on, and it's off to begin with. **While it's off, the episodes you finish
+there don't come off by themselves**; you can still mark them as finished in Audiobookshelf. Apple's firmware needs nothing.
+
+- **ProkBox5g:** it has no menu for it. Open `.rockbox/config.cfg` on the iPod with a text editor and leave the line
+  `play log: on`. Then restart the iPod.
+- **Rockbox:** Settings → Playback Settings → Logging, or the same line.
+
+An episode or a book's file counts as finished at 90% with 10 minutes or less to go, or in its last minute if it lasts 10
+minutes or more.
+
 ## Music videos
 
 Only for players that take their music from Jellyfin, and for iPods that play video. The **Videos** section is off until
@@ -90,6 +179,11 @@ you turn on **Copy Videos**. You tick video playlists and, if you want, the favo
 - After the music, each video is converted to 320×240 and copied to the `Music Videos` folder on the player. That's
   where firmware that plays videos from folders finds them, such as
   [ProkBox5g](https://github.com/prokbox/prokbox5g) on the iPod Video. **Apple's firmware doesn't see them there.**
+- Each video playlist you ticked is also written to the `Video Playlists` folder on the player, in Jellyfin's order.
+  Firmware that doesn't know that folder ignores it; the videos themselves work the same. No released firmware reads it
+  yet. If you change one of those files by hand, it's yours from then on: Jellywheel doesn't touch it again, and writes
+  its own next to it with a number.
+- If you turn off **Copy Videos**, the videos and their playlists already on the player stay there.
 - With **Also in Apple's Firmware**, they go in Apple's database instead, and show up in Videos → Music Videos.
 - The converted videos are kept on the computer, up to 5 GB, so they aren't converted again.
 - Only the videos Jellywheel copied are ever removed. The ones that don't fit are left out.
@@ -133,6 +227,11 @@ python3 -m jellywheel musicsync ipod-restore "iPod's name" "copy's name"
 
 This restores the list of songs, not the songs. Then sync again.
 
+### ProkBox5g shows a four-letter name at 0:00
+
+It happens if you press play right after a sync took off the episode that was playing: ProkBox5g still remembers it, but the
+file is no longer there. Restart the iPod (hold Menu and the center button until the screen goes dark).
+
 ### Reporting a problem
 
 Open a [report](https://github.com/techthropic/jellywheel/issues/new/choose) and add the log (**Log**, in the window's
@@ -155,11 +254,12 @@ shasum -a 256 Jellywheel-<version>-arm64.dmg
 
 ## Where things are kept
 
-Nothing here is deleted when you uninstall, so it can be reused. **`music-sync` has the Jellyfin API key.**
+Nothing here is deleted when you uninstall, so it can be reused. **`music-sync` has the Jellyfin API key, and
+`jellywheel`, the Audiobookshelf one.**
 
 | | Windows | macOS | Linux |
 |---|---|---|---|
-| Jellywheel's settings | `%APPDATA%\jellywheel` | `~/Library/Application Support/jellywheel` | `~/.config/jellywheel` |
+| Jellywheel's settings, Audiobookshelf and its API key | `%APPDATA%\jellywheel` | `~/Library/Application Support/jellywheel` | `~/.config/jellywheel` |
 | Log | `%LOCALAPPDATA%\jellywheel\state` | `~/Library/Application Support/jellywheel/state` | `~/.local/state/jellywheel` |
 | Music folder, Jellyfin and API key | `%APPDATA%\music-sync` | `~/Library/Application Support/music-sync` | `~/.config/music-sync` |
 | Copies of the iPods' databases | `%LOCALAPPDATA%\music-sync\data` | `~/Library/Application Support/music-sync/data` | `~/.local/share/music-sync` |

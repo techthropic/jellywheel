@@ -34,8 +34,8 @@ LangString Busy ${LANG_ENGLISH} "Jellywheel is still running. Close its window a
 LangString Busy ${LANG_SPANISHINTERNATIONAL} "Jellywheel sigue abierto. Cierra su ventana, elige Salir en su ícono de la barra y vuelve a intentarlo."
 LangString Giving ${LANG_ENGLISH} "Giving the connected players back their own settings…"
 LangString Giving ${LANG_SPANISHINTERNATIONAL} "Devolviendo su configuración a los reproductores conectados…"
-LangString Kept ${LANG_ENGLISH} "Your settings stay in $APPDATA\jellywheel and $APPDATA\music-sync (with your Jellyfin key). Delete those folders if you don't want them."
-LangString Kept ${LANG_SPANISHINTERNATIONAL} "Tu configuración queda en $APPDATA\jellywheel y $APPDATA\music-sync (con tu llave de Jellyfin). Borra esas carpetas si no las quieres."
+LangString Kept ${LANG_ENGLISH} "Your settings stay in $APPDATA\jellywheel and $APPDATA\music-sync (with your Jellyfin and Audiobookshelf keys). Delete those folders if you don't want them."
+LangString Kept ${LANG_SPANISHINTERNATIONAL} "Tu configuración queda en $APPDATA\jellywheel y $APPDATA\music-sync (con tus claves de Jellyfin y Audiobookshelf). Borra esas carpetas si no las quieres."
 
 ; The tray icon is asked to quit (a sync ends safely), and nothing goes on while the program's file is in use
 !macro CloseJellywheel

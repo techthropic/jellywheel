@@ -3,7 +3,7 @@
 [English](README.md) · **Español**
 
 **Pon tu música en un iPod viejo sin iTunes, y mantenla al día.** Marca tus listas de Jellyfin, o artistas y álbumes de una
-carpeta. Después de la primera vez, basta con conectar el iPod.
+carpeta. Después de la primera vez, basta con conectar el iPod. También puede llevar tus podcasts y audiolibros.
 
 Para quien tiene un iPod de rueda guardado en un cajón. En Linux, Windows y Mac.
 
@@ -11,6 +11,7 @@ Para quien tiene un iPod de rueda guardado en un cajón. En Linux, Windows y Mac
 
 > **Estado: temprano.** Una persona lo usa en Linux con dos iPod Video. La versión de Windows es nueva.
 > La de macOS es una **beta**: pasa las pruebas automáticas en un Mac, pero nadie ha sincronizado un iPod real con ella.
+> Los podcasts son nuevos: se probaron en un iPod real. Los audiolibros todavía no se han probado en ninguno.
 > [Qué dispositivos se han probado](#dispositivos) · [Qué borra una sincronización](#antes-de-sincronizar-qué-borra)
 
 ## Cómo funciona
@@ -28,6 +29,14 @@ necesitas ninguna cuenta.
 Escribe la base de datos de música de Apple, así que las canciones aparecen en los menús normales del iPod, y también sirve
 con iPods que usan [otro firmware](#firmware). Además copia a reproductores que funcionan como memoria USB.
 
+**También podcasts y audiolibros, si quieres.** Salen de [Audiobookshelf](https://www.audiobookshelf.org), un servidor
+gratuito que tienes en casa, guarda tus podcasts y audiolibros y recuerda lo que ya oíste: al reproductor van los episodios
+más recientes sin terminar, y lo que terminas sale solo. Sin él, salen de una carpeta de tu computador y los manejas a
+mano. Con ProkBox5g o Rockbox, [enciende antes su registro de reproducción](docs/guide.es.md#para-que-cuente-lo-que-oyes-en-prokbox5g-o-rockbox).
+[Cómo funciona y qué se ha probado](docs/guide.es.md#podcasts-y-audiolibros).
+
+<img src="data/diagrams/episode-es.png" width="820" alt="Al iPod van los episodios más nuevos sin terminar; los que terminas salen, quedan como terminados en Audiobookshelf y el siguiente toma su lugar">
+
 **Pensado para GNOME.** Está hecho con GTK 4 y libadwaita, y en Linux con GNOME nació y se usa a diario. En Windows y
 macOS la ventana es la misma.
 
@@ -36,9 +45,10 @@ macOS la ventana es la misma.
 - **Sí**, si quieres poner música en un iPod Video, classic, nano o mini sin iTunes, desde Linux, Windows o Mac; pasar
   listas de Jellyfin a un iPod; o llenar un iPod que usa Rockbox o ProkBox5g.
 - **No**, si tienes un iPod touch o un iPhone, o tu música está en Apple Music o Spotify, que solo suena en sus apps.
-- **Quizá te sirva más otra cosa:** [iOpenPod](https://github.com/therealsavi/iOpenPod) administra a mano todo el iPod, con
-  podcasts. [Subpod](https://codeberg.org/rfranco/subpod) sincroniza iPods desde Jellyfin y otros servidores como un
-  servicio de fondo que se configura en una terminal. Jellywheel es para elegir en una ventana y después solo conectar.
+- **Quizá te sirva más otra cosa:** [iOpenPod](https://github.com/therealsavi/iOpenPod) administra a mano todo el iPod, y
+  busca y descarga podcasts por su cuenta, cosa que Jellywheel no hace.
+  [Subpod](https://codeberg.org/rfranco/subpod) sincroniza iPods desde Jellyfin y otros servidores como un servicio
+  de fondo que se configura en una terminal. Jellywheel es para elegir en una ventana y después solo conectar.
 
 ## Instalar
 
@@ -75,7 +85,7 @@ necesita ya no se hacen para ellos.
 2. Ábrelo. macOS dice que no lo puede verificar: cierra ese mensaje sin mover la app a la Papelera.
 3. Ve a **Configuración del Sistema → Privacidad y seguridad** («System Settings → Privacy & Security»), baja hasta el
    mensaje sobre Jellywheel y haz clic en **Abrir de todos modos** («Open Anyway»). macOS te pide confirmar, y puede
-   pedirte la contraseña. Solo hace falta la primera vez.
+   pedirte la contraseña. Es posible que lo pida otra vez al actualizar.
 
 Si macOS pregunta si Jellywheel puede usar archivos de un disco extraíble o de red, acepta: el iPod es uno.
 
@@ -92,6 +102,14 @@ cd ~/.local/share/jellywheel/app
 Córrelo desde tu sesión de escritorio y sin `sudo`. Si falta algo, dice qué paquetes son y te da el comando para
 instalarlos. Los detalles están en [Jellywheel en Linux](docs/linux.es.md).
 
+### Actualizar
+
+Cierra antes la ventana de Jellywheel. Se conservan tu configuración, tus reproductores y lo que elegiste.
+
+- **Windows:** corre el instalador nuevo encima de la versión anterior.
+- **macOS:** sal desde el ícono de la barra de menús, arrastra la app nueva a **Aplicaciones** y elige **Reemplazar**.
+- **Linux:** `cd ~/.local/share/jellywheel/app && git pull && ./install.sh`
+
 ## Primeros pasos
 
 En Windows y macOS, Jellywheel puede abrir en inglés. Para cambiarlo: menú de la ventana → **Preferences** → **Interface
@@ -99,11 +117,11 @@ Language** → **Español** → **Save**. Guardar pide haber elegido antes la ca
 
 ### 1. Di dónde está tu música
 
-<img src="data/screenshots/1-source-es.png" width="400" alt="La primera pantalla, con dos botones: Carpetas de este computador y Listas de Jellyfin"> <img src="data/screenshots/2-jellyfin-es.png" width="400" alt="Preferencias: la dirección, el usuario y la API key de Jellyfin, la prueba de conexión y la carpeta de la música">
+<img src="data/screenshots/1-source-es.png" width="400" alt="La primera pantalla, con dos botones: Carpetas de este computador y Listas de Jellyfin"> <img src="data/screenshots/2-jellyfin-es.png" width="400" alt="Preferencias: la dirección, el usuario y la clave de API de Jellyfin, la prueba de conexión y la carpeta de la música">
 
-- **Listas de Jellyfin…**: escribe la dirección de tu servidor, tu usuario y una API key (en Jellyfin: Panel de control →
+- **Listas de Jellyfin…**: escribe la dirección de tu servidor, tu usuario y una clave de API (en Jellyfin: Panel de control →
   Claves de API), y oprime **Probar**. Luego elige la carpeta de la música: **la misma que lee Jellyfin**, abierta desde este
-  computador. Si está en otro equipo, conéctala antes como unidad de red.
+  computador, y oprime **Guardar**. Si está en otro equipo, conéctala antes como unidad de red.
 - **Carpetas de este computador…**: elige tu carpeta de música. Conviene que tenga una carpeta por artista y, adentro, una
   por álbum. No hay nada más que configurar.
 
@@ -119,6 +137,13 @@ de configuración.
 Listas de Jellyfin, o artistas y álbumes de tu carpeta. Muestra cuánto ocupa cada cosa y si todo cabe.
 
 <img src="data/screenshots/4-choose-jellyfin-es.png" width="400" alt="Las listas de Jellyfin con su casilla, y el espacio que ocupan o liberan"> <img src="data/screenshots/4-choose-folders-es.png" width="400" alt="Artistas y álbumes de una carpeta, con el total abajo">
+
+**Podcasts y audiolibros**, si los quieres: escribe la dirección de Audiobookshelf y una clave de API en **Preferencias**, o
+elige ahí una carpeta, y oprime **Guardar**. Luego enciende **Copiar podcasts y audiolibros** en la página del reproductor
+y marca los tuyos. El reproductor también necesita tener música elegida.
+[Paso a paso](docs/guide.es.md#podcasts-y-audiolibros).
+
+<img src="data/screenshots/7-podcasts-es.png" width="400" alt="Podcasts y audiolibros de Audiobookshelf, con una casilla cada uno y cuántos episodios de cada podcast dejar en el reproductor">
 
 ### 4. Mira antes de sincronizar
 
@@ -160,6 +185,8 @@ carpeta de música o las sacas de la lista. La música de tu computador nunca se
 - **Los archivos de la carpeta oculta `iPod_Control/Music` del iPod que no estén en su base de datos se borran**, porque
   se toman por restos de una sincronización interrumpida. No guardes ahí archivos tuyos. Si la base
   falta o está vacía (un iPod dañado), se niega a sincronizar, para que primero puedas rescatar la música.
+- **Los podcasts y audiolibros** que copió Jellywheel salen cuando los desmarcas y, con Audiobookshelf, cuando los terminas
+  o cuando episodios más nuevos toman su lugar. [Los detalles](docs/guide.es.md#cuándo-sale-algo).
 - **No sincronices el mismo iPod también con iTunes o el Finder.** Pueden ofrecerte borrarlo y empezar de cero.
 - Antes de cada sincronización de un iPod se guarda en tu computador una copia de su base de datos. Es la lista de las
   canciones, no las canciones: conserva los originales.
@@ -219,6 +246,8 @@ La misma sincronización sirve para el firmware de Apple y para el otro: un iPod
   uno real. En Windows y Linux, el iPod tiene que estar en formato de Windows (FAT32). Cambiar el formato lo borra.
 - **Los videoclips** son opcionales y necesitan Jellyfin; no se pueden elegir de carpetas. Ver
   [la guía](docs/guide.es.md#videoclips).
+- **Los podcasts** se probaron en un iPod Video real, en Linux. **Los audiolibros** solo pasan las pruebas automáticas con iPods
+  simulados: nadie los ha probado en uno real.
 
 **¿Lo probaste? [Funcionó](https://github.com/techthropic/jellywheel/issues/new?template=it-worked.yml) · [No funcionó, u otra cosa](https://github.com/techthropic/jellywheel/issues/new/choose)**. Los dos sirven igual: una falla con sus detalles
 es lo que pone a andar el siguiente iPod.
@@ -234,14 +263,15 @@ tenía y no borra música.
   Jellywheel a la Papelera.
 - **Linux:** corre `./install.sh uninstall` desde su carpeta.
 
-**La música se queda en el reproductor.** En el computador se queda tu configuración, **incluida la API key de
-Jellyfin**, junto con el registro y las copias de las bases de datos de los iPods.
-[Dónde está cada cosa](docs/guide.es.md#dónde-se-guarda-cada-cosa), si quieres borrarla a mano. También puedes revocar la
-llave en Jellyfin.
+**La música se queda en el reproductor.** En el computador se queda tu configuración, **incluidas las claves de API de
+Jellyfin y Audiobookshelf**, junto con el registro y las copias de las bases de datos de los iPods.
+[Dónde está cada cosa](docs/guide.es.md#dónde-se-guarda-cada-cosa), si quieres borrarla a mano. También puedes revocar cada
+clave en su servidor.
 
 ## Más
 
-- [Guía](docs/guide.es.md): cómo se elige, videos, espacio, expulsar, problemas y dónde se guarda cada cosa.
+- [Guía](docs/guide.es.md): cómo se elige, podcasts y audiolibros, videos, espacio, expulsar, problemas y dónde
+  se guarda cada cosa.
 - [Jellywheel en Linux](docs/linux.es.md): paquetes, el servicio, actualizar.
 - [Cómo aportar](CONTRIBUTING.md) y [cambios por versión](CHANGELOG.md), en inglés. ¿Usas un asistente de IA? Muéstrale
   [AGENTS.md](AGENTS.md).

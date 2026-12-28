@@ -16,7 +16,7 @@ body:
     id: versions
     attributes:
       label: Versions of the system and of Jellywheel / Versiones del sistema y de Jellywheel
-      placeholder: macOS 15.5, Jellywheel 0.1.0
+      placeholder: macOS 15.5, Jellywheel 0.2.0
     validations:
       required: true
   - type: input
@@ -50,6 +50,9 @@ body:
         - label: It was ejected, and a second sync also worked / Se expulsó, y una segunda sincronización también funcionó
         - label: The music came from folders / La música salió de carpetas
         - label: The music came from Jellyfin / La música salió de Jellyfin
+        - label: Podcasts show up and play / Los podcasts aparecen y suenan
+        - label: Audiobooks show up and play / Los audiolibros aparecen y suenan
+        - label: What I finished came off by itself / Lo que terminé salió solo
         - label: The iPod was formatted on a Mac (HFS+) / El iPod estaba formateado en un Mac (HFS+)
   - type: input
     id: credit

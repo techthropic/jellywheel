@@ -56,7 +56,7 @@ if MAC:
                "LSMinimumSystemVersion": platform.mac_ver()[0].split(".")[0] + ".0",
                "NSHighResolutionCapable": True,
                "NSHumanReadableCopyright": "© 2026 Techthropic. GPL-3.0-or-later",
-               "NSRemovableVolumesUsageDescription": "Jellywheel copies your music to the player you plug in.",
+               "NSRemovableVolumesUsageDescription": "Jellywheel copies your music, podcasts and audiobooks to the player you plug in.",
                "NSNetworkVolumesUsageDescription": "Jellywheel reads your music from the folder you choose.",
-               "NSLocalNetworkUsageDescription": "Jellywheel reads your playlists from your Jellyfin server.",
+               "NSLocalNetworkUsageDescription": "Jellywheel connects to your Jellyfin and Audiobookshelf servers.",
            })

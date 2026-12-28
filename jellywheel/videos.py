@@ -13,6 +13,9 @@ encuentra (indexa los .m4v de todo el disco). music-sync no los quita: no son pi
 - Cómo: cada video se convierte una vez con ffmpeg (RECETA: H.264 Constrained Baseline 1.3, 320×240 con franjas,
   AAC, el contenedor «ipod» y el cartel de Jellyfin incrustado) y se guarda en la caché del computador (CACHE_VIDEOS,
   con un tope); de ahí se copia al reproductor.
+- Listas: cada lista de video elegida se escribe además como un .m3u8 en su propia carpeta (CARPETA_LISTAS), en el
+  orden de Jellyfin. No van en «Playlists», donde un firmware que no reproduzca videos desde una lista las mostraría
+  entre las de música: el que no conozca esta carpeta no la mira.
 - Qué borra: solo lo que copió Jellywheel, según su manifiesto en el reproductor (MANIFIESTO). La primera vez no hay
   manifiesto: no se borra nada. Un archivo que Jellywheel no puso nunca se toca.
 
@@ -42,6 +45,9 @@ ngettext = core.ngettext
 
 CARPETA = "Music Videos"                        # en el reproductor (la convención de ProkBox5g)
 MANIFIESTO = core.MANIFIESTO_VIDEOS                     # en el reproductor: lo que copió Jellywheel
+RESTO = ".jellywheel-part"                      # así terminan los temporales (limpiar_restos)
+CARPETA_LISTAS = "Video Playlists"              # en el reproductor: las listas de video, un .m3u8 cada una
+MANIFIESTO_LISTAS = os.path.join(os.path.dirname(MANIFIESTO), "video-playlists.json")   # las que escribió Jellywheel
 EXT = ".m4v"
 CACHE_VIDEOS = os.path.join(core.CACHE, "videos")
 CACHE_MAX_GB = 5                                # tope por defecto de la caché (preferencia "cache_videos_gb")
@@ -463,16 +469,30 @@ def leer_manifiesto(montaje):
                       .format(error=e)) from None
 
 
-def guardar_manifiesto(montaje, videos):
-    ruta = os.path.join(montaje, MANIFIESTO)
+def _escribir(ruta, contenido):
+    """Escribe el archivo completo o nada: primero un temporal en la misma carpeta."""
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(ruta), prefix=".tmp-", suffix=RESTO)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(contenido)
+            f.flush()
+            os.fsync(f.fileno())
+        core.reemplazar(tmp, ruta)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+        raise
+
+
+def _guardar_json(montaje, rel, datos):
+    ruta = os.path.join(montaje, rel)
+    _escribir(ruta, json.dumps(datos, ensure_ascii=False, indent=1).encode("utf-8"))
     core.system.hide(os.path.dirname(ruta))                   # (en Windows, un punto adelante no esconde nada)
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(ruta), prefix=".tmp-")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump({"version": 1, "videos": videos}, f, ensure_ascii=False, indent=1)
-        f.flush()
-        os.fsync(f.fileno())
-    core.reemplazar(tmp, ruta)
+
+
+def guardar_manifiesto(montaje, videos):
+    _guardar_json(montaje, MANIFIESTO, {"version": 1, "videos": videos})
     vieja = os.path.join(montaje, core.MANIFIESTO_VIEJO)      # (la de Jellypod: ya quedó en la nueva)
     with contextlib.suppress(OSError):
         os.remove(vieja)
@@ -605,7 +625,7 @@ def _copiar(origen, montaje, rel):
     if destino is None:
         raise ErrorVideo(_("bad path on the player: {path}").format(path=rel))
     os.makedirs(os.path.dirname(destino), exist_ok=True)
-    tmp = destino + ".jellywheel-part"
+    tmp = destino + RESTO
     try:
         with open(origen, "rb") as fo, open(tmp, "wb") as fd:
             shutil.copyfileobj(fo, fd, 1 << 20)
@@ -620,16 +640,16 @@ def _copiar(origen, montaje, rel):
 
 
 def limpiar_restos(montaje):
-    """Borra los temporales que dejó una copia cortada (solo los de Jellywheel: en CARPETA y en las carpetas de música
-    de Apple)."""
-    carpetas = [core.dentro(montaje, CARPETA)]
+    """Borra los temporales que dejó una copia cortada (solo los de Jellywheel: en sus carpetas y en las de música de
+    Apple)."""
+    carpetas = [c for c in (core.dentro(montaje, x) for x in (CARPETA, CARPETA_LISTAS, os.path.dirname(MANIFIESTO))) if c]
     with contextlib.suppress(OSError):
         musica = os.path.join(montaje, "iPod_Control", "Music")
         carpetas += [os.path.join(musica, n) for n in os.listdir(musica)]
     for carpeta in carpetas:
         with contextlib.suppress(OSError):
             for n in os.listdir(carpeta):
-                if n.endswith(".jellywheel-part"):
+                if n.endswith(RESTO):
                     with contextlib.suppress(OSError):
                         os.remove(os.path.join(carpeta, n))
 
@@ -839,6 +859,113 @@ def aplicar(r, plan, manifiesto, cfg=None, avance=None, log=None, detener=None):
     return hecho
 
 
+# ------------------------------------------------------------------ listas de video
+
+def leer_listas(montaje):
+    """{id de la lista: {"ruta": relativa, "huellas": [...]}} de las que escribió Jellywheel. Una ruta fuera de
+    CARPETA_LISTAS no cuenta."""
+    try:
+        with open(os.path.join(montaje, MANIFIESTO_LISTAS), encoding="utf-8") as f:
+            d = json.load(f)
+        listas = d.get("listas") if isinstance(d, dict) else None
+        return {k: e for k, e in (listas or {}).items()
+                if isinstance(e, dict) and isinstance(e.get("huellas"), list)
+                and re.fullmatch(re.escape(CARPETA_LISTAS) + r"/[^/\\]+\.m3u8", str(e.get("ruta")))}
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError, AttributeError) as e:
+        raise OSError(_("Jellywheel's list of videos on the player can't be read ({error}); nothing was changed")
+                      .format(error=e)) from None
+
+
+def _huella(contenido):
+    return hashlib.sha256(contenido).hexdigest()[:16]
+
+
+def _texto_lista(montaje, videos_lista, manifiesto):
+    """El .m3u8 de una lista, en su orden y con lo que de verdad está en el reproductor (b"" si no hay nada)."""
+    lineas = []
+    for v in videos_lista:
+        e = manifiesto.get(v["id"])
+        ruta = core.dentro(montaje, e["ruta"]) if e else None
+        if ruta and os.path.isfile(ruta):
+            titulo = " ".join(v["titulo"].split())            # (un salto de línea partiría la entrada)
+            lineas += [f"#EXTINF:{int(v['seg'])},{titulo}", "/" + e["ruta"]]
+    return ("\n".join(["#EXTM3U", *lineas]) + "\n").encode("utf-8") if lineas else b""
+
+
+def escribir_listas(r, c, datos, log=None):
+    """Deja en CARPETA_LISTAS una lista por cada lista de video elegida, con lo que quedó copiado, y quita las que
+    escribió Jellywheel y ya no van. Una lista que Jellywheel no escribió, o que alguien cambió después (su huella no
+    es la anotada), nunca se toca: si el nombre está ocupado, la nueva lleva un número."""
+    montaje = r["montaje"]
+    log = log or (lambda _t: None)
+    _mismo_reproductor(r)
+    mias = leer_listas(montaje)
+    manifiesto = leer_manifiesto(montaje)
+    elegidas = set(conf_videos(c)["video_listas"]) if activo(c) else set()
+    textos = {l["id"]: (l["nombre"], _texto_lista(montaje, l["videos"], manifiesto))
+              for l in datos["listas"] if l["id"] in elegidas}
+    quedan = {}
+
+    def anotar():
+        _guardar_json(montaje, MANIFIESTO_LISTAS, {"version": 1, "listas": quedan})
+
+    # Primero salen las que no van o cambiaron de nombre: así, dos que se intercambian el nombre no se estorban
+    for i, e in mias.items():
+        nombre, texto = textos.get(i, ("", b""))
+        ruta = core.dentro(montaje, e["ruta"])
+        if ruta is None:
+            continue
+        try:
+            with open(ruta, "rb") as f:
+                ajena = _huella(f.read()) not in e["huellas"]
+        except FileNotFoundError:
+            continue
+        if ajena:
+            log(f"  video playlist changed by hand, left alone: {e['ruta']}")
+        elif texto and re.fullmatch(re.escape(nombre_archivo(nombre)) + r"( \(\d+\))?\.m3u8",
+                                    os.path.basename(e["ruta"])):
+            quedan[i] = e
+        else:
+            os.remove(ruta)
+            log(f"  video playlist removed: {e['ruta']}")
+    if quedan != mias:
+        anotar()
+    for i, (nombre, texto) in textos.items():
+        if not texto:
+            continue
+        e, huella = quedan.get(i), _huella(texto)
+        if e is None:
+            ocupadas = {x["ruta"].lower() for x in quedan.values()}
+            base = nombre_archivo(nombre)
+            for n in range(1, 1000):
+                rel = f"{CARPETA_LISTAS}/{base}{'' if n == 1 else f' ({n})'}.m3u8"
+                if rel.lower() not in ocupadas and not os.path.lexists(core.dentro(montaje, rel) or montaje):
+                    break
+            else:
+                raise ErrorVideo(_("too many videos with the same name"))
+            antes = None
+        else:
+            rel = e["ruta"]
+            with open(core.dentro(montaje, rel), "rb") as f:
+                antes = _huella(f.read())
+            if antes == huella:
+                continue                                      # (igual: no se escribe en el disco del reproductor)
+        ruta = core.dentro(montaje, rel)
+        if ruta is None:
+            raise ErrorVideo(_("bad path on the player: {path}").format(path=rel))
+        # Se anota antes de escribirla, con la huella de lo que hay y la de lo que va: si se corta entre las dos, la
+        # que esté sigue siendo de Jellywheel
+        quedan[i] = {"ruta": rel, "huellas": [huella, *([antes] if antes else [])]}
+        anotar()
+        _escribir(ruta, texto)
+        log(f"  video playlist written: {rel}")
+    if not quedan:
+        with contextlib.suppress(OSError):
+            os.rmdir(os.path.join(montaje, CARPETA_LISTAS))   # (solo si quedó vacía)
+
+
 def sincronizar(r, c, avance=None, log=None, detener=None, solo_plan=False):
     """La sincronización de videos de un reproductor ya montado, después de la de music-sync. Devuelve
     (plan, hecho); con solo_plan, (plan, None) sin cambiar nada. ErrorVideo/OSError si no se puede ni empezar."""
@@ -868,6 +995,14 @@ def sincronizar(r, c, avance=None, log=None, detener=None, solo_plan=False):
         if solo_plan:
             return plan, None
         hecho = aplicar(r, plan, manifiesto, cfg, avance=avance, log=log, detener=detener)
+        try:
+            escribir_listas(r, c, datos, log)
+            core.system.flush_to_disk()
+        except core.OtroReproductor:
+            raise
+        except (ErrorVideo, OSError) as e:                    # (los videos ya quedaron bien)
+            hecho["fallidos"].append((_("Video playlists"), str(e)))
+            log(f"  video playlists not saved: {e}")
         conservar = [ruta_cache(v) for v in elegidos.values()]
         borrados = limpiar_cache(conservar)
         if borrados:

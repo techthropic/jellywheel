@@ -446,6 +446,31 @@ def videos_de_jellywheel(montaje):
     return total
 
 
+def hablado_de_jellywheel(montaje):
+    """Bytes de los podcasts y audiolibros que copió Jellywheel (hablado.py). Como los videos, al medir no cuentan como «lo
+    que no es música». Sin poder leer su lista, 0: cuentan como otros archivos, que es lo prudente."""
+    from . import hablado                 # (hablado usa core: no se puede importar arriba)
+    try:
+        return int(hablado.bytes_en(montaje) or 0)
+    except Exception as e:  # noqa: BLE001 — una lista dañada no puede impedir medir la música
+        registrar(f"couldn't measure the podcasts and audiobooks: {e}")
+        return 0
+
+
+def sin_registro(montaje):
+    """¿Hay un Rockbox (o ProkBox5g) que no anota lo que se escucha? Su ajuste «play log» viene apagado, y solo se escribe
+    en config.cfg cuando está encendido. Ese archivo es suyo: aquí solo se lee."""
+    carpeta = os.path.join(montaje, ".rockbox")
+    if not os.path.isdir(carpeta):
+        return False
+    try:
+        with open(os.path.join(carpeta, "config.cfg"), encoding="utf-8", errors="replace") as f:
+            valores = re.findall(r"^\s*play log\s*:\s*(\S+)", f.read(), flags=re.M | re.I)
+    except OSError:
+        valores = []
+    return not valores or valores[-1].lower() != "on"
+
+
 class OtroReproductor(OSError):
     """En el montaje de este reproductor ahora hay otro (se cambió por uno que se monta en la misma ruta)."""
 
@@ -471,13 +496,16 @@ def medir(r):
     prof = leido.effective()
     total, usado, _libre = system.space(r["montaje"])
     videos = videos_de_jellywheel(r["montaje"])
-    otros = max(usado - musica_de_music_sync(r["montaje"], prof.ipod) - videos, 0)
+    hablado = hablado_de_jellywheel(r["montaje"])
+    otros = max(usado - musica_de_music_sync(r["montaje"], prof.ipod) - videos - hablado, 0)
     perfil = {k: getattr(prof, k, v) for k, v in PERFIL_SUPUESTO.items()}
     perfil["arte_menus"] = arte_menus(r["montaje"], prof)
     perfil["scope"] = leido.scope
     perfil["when_full"] = leido.when_full
-    medida = {"capacidad": total, "otros": otros, "videos": videos, "fecha": time.strftime("%Y-%m-%d"),
-              "perfil": perfil}
+    medida = {"capacidad": total, "otros": otros, "videos": videos, "hablado": hablado,
+              "fecha": time.strftime("%Y-%m-%d"), "perfil": perfil}
+    if sin_registro(r["montaje"]):
+        medida["sin_registro"] = True
     modelo = modelo_ipod(r["montaje"], prof.ipod_model or "")
     if modelo:
         medida["modelo"] = modelo
@@ -737,22 +765,24 @@ def costo(c, perfil):
     return b, que
 
 
-def ocupacion(r, listas, elegidas):
+def ocupacion(r, listas, elegidas, hablado_fijo=False):
     """Cuánto ocupa en el reproductor la unión de las listas elegidas (ids, FAVORITOS incluido) y cuánto cabe.
-    Una canción en dos listas cuenta una vez."""
+    Una canción en dos listas cuenta una vez. hablado_fijo: como en ocupacion_de."""
     canciones = {}
     for l in listas:
         if l["id"] in elegidas:
             canciones.update(l["items"])
-    return ocupacion_de(r, canciones)
+    return ocupacion_de(r, canciones, hablado_fijo=hablado_fijo)
 
 
-def ocupacion_de(r, canciones, videos_fijos=False):
+def ocupacion_de(r, canciones, videos_fijos=False, hablado_fijo=False):
     """Lo mismo para {id: canción}. videos_fijos: los videos que ya están en el reproductor se quedan y cuentan como
-    otros archivos (en modo carpetas no se eligen ni se quitan)."""
+    otros archivos (en modo carpetas no se eligen ni se quitan). hablado_fijo: lo mismo con los podcasts y audiolibros
+    (apagados, los que haya se quedan)."""
     m = medida_de(r)
     perfil = m["perfil"]
     otros = m["otros"] + (int(m.get("videos") or 0) if videos_fijos else 0)
+    otros += int(m.get("hablado") or 0) if hablado_fijo else 0
     musica = extra = convertidas = ignoradas = 0
     for c in canciones.values():
         b, que = costo(c, perfil)
@@ -775,17 +805,21 @@ def ocupacion_de(r, canciones, videos_fijos=False):
             "perfil": perfil, "ids": set(canciones)}
 
 
-def reparto(o, videos=0):
-    """Cómo se reparte el disco entre la música (o: lo que da ocupacion) y los videos elegidos (bytes estimados).
-    La música va primero: si no cabe, no se sincroniza. Los videos van después, en lo que quede, y los que no
-    caben se dejan fuera sin detener nada (videos.planear). Todo en bytes, más "fraccion" (lo elegido sobre el
-    espacio para la música y los videos) y "total" (el ancho de la barra: el disco, o más si algo no cabe)."""
-    cabe = min(o["necesita"], o["disponible"])
-    v_cabe = min(videos, max(o["disponible"] - o["necesita"], 0))
-    d = {"musica": cabe, "musica_sobra": o["necesita"] - cabe, "videos": v_cabe, "videos_sobra": videos - v_cabe,
-         "libre": max(o["disponible"] - cabe - v_cabe, 0)}
-    d["total"] = max(o["capacidad"], cabe + d["musica_sobra"] + v_cabe + d["videos_sobra"] + o["otros"] + o["reserva"])
-    d["fraccion"] = (o["necesita"] + videos) / o["disponible"] if o["disponible"] else 0.0
+def reparto(o, videos=0, hablado=0):
+    """Cómo se reparte el disco entre la música (o: lo que da ocupacion), los podcasts y audiolibros (hablado) y los
+    videos elegidos (bytes estimados). La música va primero: si no cabe, no se sincroniza. Lo hablado va después y los
+    videos al final, en lo que quede, y lo que no cabe se deja fuera sin detener nada (hablado.planear, videos.planear).
+    Todo en bytes, más "fraccion" (lo elegido sobre el espacio para todo eso) y "total" (el ancho de la barra: el disco,
+    o más si algo no cabe)."""
+    libre, d = o["disponible"], {}
+    for clave, bytes_ in (("musica", o["necesita"]), ("hablado", hablado), ("videos", videos)):
+        d[clave] = min(bytes_, libre)
+        d[clave + "_sobra"] = bytes_ - d[clave]
+        libre -= d[clave]
+    d["libre"] = libre
+    pedido = o["necesita"] + hablado + videos
+    d["total"] = max(o["capacidad"], pedido + o["otros"] + o["reserva"])
+    d["fraccion"] = pedido / o["disponible"] if o["disponible"] else 0.0
     return d
 
 
@@ -913,6 +947,8 @@ def soltar_todos():
 # {id: nombre} de las listas elegidas (de música y de video) en la configuración de cada reproductor. Jellywheel
 # guarda ids; el nombre se recuerda para poder decir cuál era una lista que ya se borró en Jellyfin.
 NOMBRES = "nombres_listas"
+# Lo mismo con los podcasts y audiolibros elegidos: {id: título}
+NOMBRES_HABLADO = "nombres_hablado"
 
 
 # ------------------------------------------------------------------ la primera sincronización, fuera de Linux
@@ -923,7 +959,7 @@ NOMBRES = "nombres_listas"
 
 CONFIRMACION_VALE = 600         # segundos entre confirmar y empezar
 # Lo de la configuración de un reproductor que cambia sin que cambie qué se copia o se borra
-SIN_HUELLA = ("medida", "seleccion", NOMBRES, "perfil_original", "primera_ok", "confirmada", "auto", "expulsar",
+SIN_HUELLA = ("medida", "seleccion", NOMBRES, NOMBRES_HABLADO, "perfil_original", "primera_ok", "confirmada", "auto", "expulsar",
               "soltar_pendiente")
 
 
@@ -932,16 +968,20 @@ def falta_confirmar(c):
 
 
 def huella(c):
-    """Identifica lo que se le mostró al usuario: la selección y la carpeta de la música. Si algo de eso cambia después
-    de la vista previa, la confirmación no sirve."""
+    """Identifica lo que se le mostró al usuario: la selección (también la de podcasts y audiolibros), la carpeta de la
+    música y las de lo hablado. Si algo de eso cambia después de la vista previa, la confirmación no sirve."""
     s = settings.load()
     que = [{k: v for k, v in c.items() if k not in SIN_HUELLA}, s.source, s.source_text() if s.source else ""]
+    if c.get("hablado"):
+        p = preferencias()
+        que += [p.get("carpeta_podcasts"), p.get("carpeta_audiolibros")]
     return hashlib.sha256(json.dumps(que, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def confirmar_primera(pid, vista):
-    """Solo lo llama la ventana, cuando el usuario acepta la vista previa. vista: la huella de cuando se calculó."""
-    cambiar(pid, confirmada={"huella": vista, "cuando": time.time()})
+def confirmar_primera(pid, vista, sin_hablado=False):
+    """Solo lo llama la ventana, cuando el usuario acepta la vista previa. vista: la huella de cuando se calculó.
+    sin_hablado: no se pudo ver qué cambiaría en los podcasts y audiolibros; esa primera vez no se tocan."""
+    cambiar(pid, confirmada={"huella": vista, "cuando": time.time(), **({"sin_hablado": True} if sin_hablado else {})})
 
 
 def gastar_confirmacion(pid):
@@ -986,6 +1026,22 @@ def recordar_nombres(pid, *colecciones):
         nuevos = nombres_de_listas(c, *colecciones)
         if nuevos != (c.get(NOMBRES) or {}):
             conf[pid] = {**conf[pid], NOMBRES: nuevos}
+            guardar_conf(conf)
+
+
+def recordar_hablado(pid, claves, programas):
+    """Guarda el título de los podcasts y audiolibros elegidos (los ids de las listas c[clave] de claves), para poder
+    nombrar uno que después falte. Como recordar_nombres: solo escribe si algo cambió. ConfDanada si CONF lo está."""
+    hoy = {p["id"]: p["titulo"] for p in programas if p.get("titulo")}
+    with candado_conf():
+        conf = cargar_conf(estricto=True)
+        if pid not in conf:
+            return
+        antes = conf[pid].get(NOMBRES_HABLADO) or {}
+        elegidos = [i for clave in claves for i in conf[pid].get(clave) or []]
+        nuevos = {i: hoy.get(i) or antes[i] for i in elegidos if hoy.get(i) or antes.get(i)}
+        if nuevos != antes:
+            conf[pid] = {**conf[pid], NOMBRES_HABLADO: nuevos}
             guardar_conf(conf)
 
 
@@ -1178,22 +1234,48 @@ def porcentaje(fraccion):
 
 # ------------------------------------------------------------------ diagnóstico para un reporte
 
-def _sin_datos(texto, reps):
-    """Una línea del registro sin lo que dice de quién es: carpetas, servidor, nombres de reproductores y de listas."""
+def _secretos():
+    """Lo que nunca puede salir en un reporte, tal como está guardado: [(texto, por qué se cambia)]. La llave y la
+    dirección de Audiobookshelf (con y sin el puerto), las carpetas de lo hablado y los títulos elegidos."""
+    out = []
+    with contextlib.suppress(Exception):
+        from . import fuentes
+        abs_ = fuentes.conf_abs() or {}
+        out.append((abs_.get("token"), "<key>"))
+        url = (abs_.get("url") or "").rstrip("/")
+        servidor = url.split("://")[-1].split("/")[0]
+        out += [(url, "<address>"), (servidor, "<address>"), (servidor.rsplit(":", 1)[0], "<address>")]
+    with contextlib.suppress(Exception):
+        out.append(((settings.jellyfin() or {}).get("api_key"), "<key>"))
+    p = preferencias()
+    out += [(p.get(k), "<path>") for k in ("carpeta_podcasts", "carpeta_audiolibros")]
+    with contextlib.suppress(Exception):
+        out += [(t, "<name>") for c in cargar_conf().values() for t in (c.get(NOMBRES_HABLADO) or {}).values()]
+    # (los más largos primero: un título puede contener a otro. Uno de una o dos letras rompería las demás palabras)
+    return sorted(((t, por) for t, por in out if isinstance(t, str) and len(t) > 2), key=lambda x: -len(x[0]))
+
+
+def _sin_datos(texto, reps, secretos=()):
+    """Una línea del registro sin lo que dice de quién es: carpetas, servidor, llaves, nombres de reproductores, de listas
+    y de programas."""
+    texto = re.sub(r"[a-z][a-z0-9+.-]*://[^\s,;)\"']+", "<address>", texto, flags=re.I)
+    for secreto, por in secretos:
+        texto = texto.replace(secreto, por)
+    texto = re.sub(r"\b(Bearer\s+|(?:token|api_?key)\s*[=:]\s*)[^\s,;&)]+", r"\1<key>", texto, flags=re.I)
     for i, r in enumerate(reps, 1):
         texto = texto.replace(r["id"], f"<player {i}>")
         if r["nombre"]:
             texto = texto.replace(r["nombre"], f"<player {i}>")
         if r["montaje"]:
             texto = texto.replace(r["montaje"], "<player's drive>")
-    texto = re.sub(r"[a-z][a-z0-9+.-]*://[^\s,;)\"']+", "<address>", texto, flags=re.I)
     texto = re.sub(r"\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b", "<address>", texto)
+    texto = re.sub(r"(?<![\w<])[A-Za-z][\w-]*(\.[\w-]+)+:\d+\b", "<address>", texto)     # (nas.example.org:13378)
     texto = re.sub(r"«[^»]*»|“[^”]*”|\"[^\"]*\"|(?<!\w)'[^']*'", "<name>", texto)
     return re.sub(r"(?<![\w<])(~|[A-Za-z]:[\\/]|\\\\|/)[^:,;()]*", "<path>", texto)
 
 
 # Del registro solo van las líneas que se sabe qué traen; las de canciones y las de lo elegido, nunca
-_UTILES = re.compile(r":\s+(phase: |plan: |summary: |eject: |── sync|music-sync said: |not syncing|couldn't )")
+_UTILES = re.compile(r":\s+(phase: |plan: |summary: |spoken: |eject: |── sync|music-sync said: |not syncing|couldn't )")
 
 
 def diagnostico():
@@ -1206,11 +1288,16 @@ def diagnostico():
               f"Python {platform.python_version()}",
               f"music-sync {getattr(musicsync, '__version__', '?')}, iPod library: "
               f"{getattr(gpod, 'BACKEND', '?') if musicsync else '?'}"]
-    reps = []
+    reps, secretos = [], _secretos()
     try:
         s = settings.load()
         lineas.append(f"music folder: {'set' if s.source else 'not set'} ({s.source or '-'}); "
                       f"Jellyfin: {'set' if settings.jellyfin() else 'not set'}")
+        from . import fuentes
+        p = fuentes.carpetas()
+        lineas.append(f"Audiobookshelf: {'set' if fuentes.conf_abs() else 'not set'}; podcast folder: "
+                      f"{'set' if p.get('podcast') else 'not set'}; audiobook folder: "
+                      f"{'set' if p.get('libro') else 'not set'}")
         reps, conf = reproductores(), cargar_conf()
         for i, r in enumerate(reps, 1):
             c, v = conf_de(conf, r["id"]), r["volumen"]
@@ -1218,10 +1305,12 @@ def diagnostico():
             lineas.append(f"player {i}: {'iPod' if r['ipod'] else 'folder player'} {m.get('generacion', '')}, "
                           f"{'connected' if r['conectado'] else 'not connected'}, "
                           f"{getattr(v, 'fstype', '') or '?'}, {tamano_legible(getattr(v, 'size', 0) or 0)}, "
-                          f"music from {'folders' if modo(c) == CARPETAS else 'Jellyfin'}")
+                          f"music from {'folders' if modo(c) == CARPETAS else 'Jellyfin'}"
+                          + (f", spoken from {'a folder' if c.get('hablado_fuente') == 'carpeta' else 'Audiobookshelf'}"
+                             if c.get("hablado") else ""))
     except Exception as e:  # noqa: BLE001 — (el diagnóstico sale igual: puede ser justo lo que falla)
-        lineas.append("couldn't list the players: " + _sin_datos(str(e), reps))
+        lineas.append("couldn't list the players: " + _sin_datos(str(e), reps, secretos))
     with contextlib.suppress(OSError):
         utiles = [l.strip() for l in leer_texto(REGISTRO).splitlines() if _UTILES.search(l)]
-        lineas += ["", "log:"] + [l[:20] + _sin_datos(l[20:], reps) for l in utiles[-40:]]
+        lineas += ["", "log:"] + [l[:20] + _sin_datos(l[20:], reps, secretos) for l in utiles[-40:]]
     return "\n".join(lineas) + "\n"

@@ -19,7 +19,7 @@ import time
 import traceback
 import types
 
-from . import folders, jellyfin as jf, media, paths, plays, podcasts, profile as profiles, skiplist, system
+from . import folders, jellyfin as jf, media, paths, plays, podcasts, profile as profiles, replaced, skiplist, system
 from .context import C, HANGUP
 from .library import LibraryError, same_time
 from .names import natural_key, numbered_name, sanitize, title_name
@@ -1048,6 +1048,7 @@ def new_state(mode):
         mode=mode, unsaved=None, theirs=set(), todo=[], renames=[], stats=collections.Counter(), notes=[], built=None,
         prune_playlists=False, stale=[], renamed=0, removed=0, playlists=0, owned=set(),
         expected=set(), card_for={}, stage=None, covers={}, written=[],
+        left_jobs=[], held=[],   # (see replaced.py: left for lack of room; plain players: old tracks not removed yet)
         listed={},   # (playlists-only players: see wanted_filter)
         # Jellyfin (jf_lists: with scope "folders", the chosen playlist files instead)
         jf=None, jf_cfg=None, jf_uid=None, jf_lists=None, jf_error=None, jf_where=None,
@@ -1191,19 +1192,10 @@ def apply_changes(p):
             p.owned.discard(old)
         except OSError as e:
             p.notes.append(("warn", f"couldn't rename {old}: {e}"))
-    removed = []
-    for card in p.stale:
-        try:
-            os.remove(full(card))
-            p.removed += 1
-            removed.append(card)
-        except FileNotFoundError:
-            removed.append(card)
-        except OSError as e:
-            p.notes.append(("warn", f"couldn't remove {card}: {e}"))
-    p.owned -= set(removed)
-    remove_empty_dirs(removed + [old for old, _ in p.renames])
-    save_manifest(p.owned)
+    p.held = hold(p)
+    remove_stale(p, [card for card in p.stale if card not in set(p.held)])
+    p.removed += len(p.held)      # (they go in finish, unless their new version isn't written)
+    remove_empty_dirs([old for old, _ in p.renames])
     podcasts.apply(p)
     if p.built:
         # The playlists folder is made before any music is written: a player
@@ -1214,6 +1206,73 @@ def apply_changes(p):
     if p.renamed:
         p.notes.insert(0, ("info", f"Renamed {p.renamed:,} file(s) already on the player"))
     p.notes.insert(0, ("info", f"{todo_text(p)} to write, {p.stats['uptodate']:,} already on the player"))
+
+
+def remove_stale(p, cards):
+    """Remove files that no longer belong, and the folders they leave empty."""
+    removed = []
+    for card in cards:
+        try:
+            os.remove(full(card))
+            p.removed += 1
+            removed.append(card)
+        except FileNotFoundError:
+            removed.append(card)
+        except OSError as e:
+            p.notes.append(("warn", f"couldn't remove {card}: {e}"))
+    p.owned -= set(removed)
+    remove_empty_dirs(removed)
+    save_manifest(p.owned)
+
+
+def _library_path(card):
+    """A path on a plain player without its music folder, as the library has it."""
+    top = f"{C.prof.music_dir}/" if C.prof.music_dir else ""
+    return card[len(top):] if top and card.startswith(top) else card
+
+
+def hold(p):
+    """The old tracks to remove only once the new version of the same song is
+    written (see replaced.py). If there's no room for both, none: they go
+    first, to make room, and a note says so."""
+    songs = {replaced.path_key(replaced.library_path(job)) for job in replaced.unwritten(p)} - {None}
+    held = [card for card in p.stale if os.path.splitext(card)[1].lower() in PLAYER_AUDIO
+            and replaced.path_key(_library_path(card)) in songs]
+    room = getattr(p, "room", None)
+    if not held or room is None:
+        return held
+    size = 0
+    for card in held:
+        try:
+            size += os.path.getsize(full(card))
+        except OSError:
+            pass
+    writing = {id(job) for job in p.todo}        # (not what was already left for lack of room)
+    need = sum(n for n, album in zip(room.sizes, room.albums) if id(album[0]) in writing)
+    # (with some to spare, as sizes are estimates: rougher if the lengths weren't read)
+    if need * (1.05 if room.lengths_read else 1.35) <= room.available - size:
+        return held
+    p.notes.append(("warn", f"There's no room for the old and the new version of {len(held):,} track(s) at once, so "
+                            "the old ones were removed first: if a new one can't be written, that song is missing "
+                            "until the next sync"))
+    return []
+
+
+def release(p):
+    """Plain players: remove the old tracks held back whose new version is on
+    the player. The others stay, in the playlists too."""
+    if not p.held:
+        return
+    kept = replaced.stand_ins(replaced.unwritten(p),
+                              {card: (replaced.path_key(_library_path(card)),) for card in p.held}, tags=False)
+    stay = set(kept.values())
+    p.removed -= len(p.held) - len(stay)     # (remove_stale counts them again, if it can)
+    remove_stale(p, [card for card in p.held if card not in stay])
+    replaced.note(p, stay)
+    if kept and p.built:
+        new = {p.card_for[rel]: card for rel, card in kept.items() if rel in p.card_for}
+        p.built = {name: [(new.get(card, card), *rest) for card, *rest in entries]
+                   for name, entries in p.built.items()}
 
 
 def finish(p):
@@ -1228,6 +1287,7 @@ def finish(p):
             ipodsync.finish(p)
             return
         remove_test_playlists(p)
+        release(p)
         p.stage = "Writing the playlists"
         try:
             p.playlists = write_playlists(p)

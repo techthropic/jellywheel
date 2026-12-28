@@ -296,10 +296,18 @@ class Runner:
                 cover = self._cover(job.cover) if job.cover else None
                 with C.lib.local(job.src) as local:
                     rate = media.audio_info(local)[1] if job.action == "alac" else 0
-                    self._ffmpeg(media.audio_args(job.action, local, staged, cover, C.prof.quality, rate))
+                    action = job.action
+                    try:
+                        self._ffmpeg(media.audio_args(action, local, staged, cover, C.prof.quality, rate))
+                    except RuntimeError:
+                        # An .mp3 or .flac that's something else inside (MP2, AAC…): made into what it says
+                        action = media.really(action, local)
+                        if action == job.action:
+                            raise
+                        self._ffmpeg(media.audio_args(action, local, staged, cover, C.prof.quality, rate))
                     if self.ipod and job.action in AUDIO_ACTIONS:
                         meta = media.probe_meta(staged)
-                        if meta.get("gain") is None and C.prof.sound_check and job.action != "mp3-copy":
+                        if meta.get("gain") is None and C.prof.sound_check and action != "mp3-copy":
                             # (a converted or remuxed file may lose the tag; a copied MP3 keeps its ID3 tags)
                             meta["gain"] = media.track_gain(local)
             if self.ipod and job.action in AUDIO_ACTIONS:
@@ -354,7 +362,12 @@ class Runner:
                 return
             # Clear the album's old copies first, so its files are recreated
             # in order (some players list files by the order they were written).
-            for job in album:
+            # Not those whose new one couldn't be made: they stay.
+            with self.lock:
+                failed = {i for i in ids if self.results[i][0] == "fail"}
+            for i, job in zip(ids, album):
+                if i in failed:
+                    continue
                 try:
                     os.remove(job.dst)
                 except OSError:

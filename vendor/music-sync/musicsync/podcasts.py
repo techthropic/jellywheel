@@ -53,8 +53,11 @@ STATE_FILE = "podcasts.json"        # on the player: its episodes and the played
 PLAYED_FILE = "podcasts-played.json"   # on the computer: the played list shared by all players
 DEFAULT_KEEP = 3                    # a show's newest episodes put on when it's added (and the latest-only number)
 EXPIRE_DAYS = 30                    # an episode that's never been started leaves after this long on the player
-PLAYED_SHARE = 0.9                  # Rockbox's log: an episode counts as played at 90% (or the last minute)
-PLAYED_LEFT_MS = 60_000
+PLAYED_SHARE = 0.9                  # Rockbox's log: an episode counts as played at 90%,
+PLAYED_LEFT_MAX_MS = 600_000        # with this much to go at most (10% of a 20-hour book is 2 hours),
+PLAYED_LEFT_MS = 60_000             # or in its last minute, if it's long enough for that to be its end
+PLAYED_LEFT_FROM_MS = 600_000
+STARTED_MS, STARTED_SHARE = 60_000, 0.05   # listened to less than both, it was only looked at
 USER_AGENT = f"MusicSync/{__version__} (+https://musicsync.ballycon.com)"
 SEARCH_URL = "https://itunes.apple.com/search"
 ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
@@ -309,19 +312,44 @@ def save_state(state):
     system.write_atomic(state_path(), json.dumps(state, indent=1, ensure_ascii=False).encode("utf-8"))
 
 
-def _rockbox_heard(paths_on_player):
+def is_started(ms, length):
+    """Whether an episode of this length (ms) was started, having got to ms."""
+    return ms >= STARTED_MS or (length > 0 and ms >= length * STARTED_SHARE)
+
+
+def _rockbox_logs(dest):
+    """What Rockbox's play log says, with the ones it set aside: when the
+    log gets big, ProkBox renames it playback_0001.log and starts another."""
+    folder, data = os.path.join(dest, ".rockbox"), []
+    try:
+        names = sorted(n for n in os.listdir(folder) if re.fullmatch(r"playback(_\d+)?\.log", n, re.I))
+    except OSError:
+        return ""
+    for n in names:
+        try:
+            with open(os.path.join(folder, n), "rb") as f:
+                data.append(f.read().decode("utf-8", "replace"))
+        except OSError:
+            continue
+    return "\n".join(data)
+
+
+def is_finished(elapsed, length):
+    """Listened to (nearly) to the end, in ms: the credits don't count."""
+    left = length - elapsed
+    return length > 0 and ((elapsed >= length * PLAYED_SHARE and left <= PLAYED_LEFT_MAX_MS) or (
+        length >= PLAYED_LEFT_FROM_MS and left <= PLAYED_LEFT_MS))
+
+
+def _rockbox_heard(paths_on_player, dest=None):
     """(episodes Rockbox's play log shows were listened to (nearly) to the
     end, episodes it shows were started). The whole log is read: a play
-    counts however often it's seen."""
+    counts however often it's seen. paths_on_player: {path, in lower case:
+    episode}; dest: where the player is (the one being synced)."""
     played, started = set(), set()
     if not paths_on_player:
         return played, started
-    try:
-        with open(os.path.join(C.dest, ".rockbox", "playback.log"), "rb") as f:
-            data = f.read()
-    except OSError:
-        return played, started
-    for line in data.decode("utf-8", "replace").splitlines():
+    for line in _rockbox_logs(dest or C.dest).splitlines():
         parts = line.split(":", 3)
         if len(parts) != 4 or not all(x.isdigit() for x in parts[:3]):
             continue
@@ -329,16 +357,18 @@ def _rockbox_heard(paths_on_player):
         elapsed, length = int(parts[1]), int(parts[2])
         if not key or length <= 0:
             continue
-        if elapsed >= length * PLAYED_SHARE or length - elapsed <= PLAYED_LEFT_MS:
+        if is_finished(elapsed, length):
             played.add(key)
-        elif elapsed > 0:
+        elif is_started(elapsed, length):
             started.add(key)
     return played, started
 
 
 def is_episode(tr):
-    """An iPod track that's a podcast episode (in the iPod's Podcasts menu)."""
-    return tr.is_podcast
+    """An iPod track that's a podcast episode (in the iPod's Podcasts menu),
+    or an audiobook: not music, so it's left out of what's counted, sent to
+    Jellyfin or changed as music."""
+    return tr.is_podcast or tr.is_audiobook
 
 
 # ------------------------------------------------------------------ planning
@@ -378,7 +408,7 @@ def plan(p, mode):
                 continue
             if tr.plays > 0 or tr.marked_played:
                 heard.add(k)
-            elif tr.bookmark > 0:   # (Apple's firmware remembers where an episode was left)
+            elif is_started(tr.bookmark, tr.t.tracklen):   # (Apple's firmware remembers where an episode was left)
                 begun.add(k)
     for k in heard:
         if k not in played:
@@ -704,15 +734,56 @@ def _record(ep, path, size):
             "size": size, "added": int(time.time())}
 
 
+def tag_args(local, out, ext, tags, pictures=True, cover=None):
+    """ffmpeg arguments for a copy of a file (.mp3, or .m4a and .m4b) with
+    these tags over its own. The sound and chapters stay as they are, and its
+    cover too if pictures. With cover (a JPEG), that one goes in instead."""
+    args = ["-i", local, *(["-i", cover] if cover else []), "-map", "0:a:0",
+            *(["-map", "1:v:0", "-disposition:v:0", "attached_pic"] if cover else ["-map", "0:v?"] if pictures else []),
+            "-c", "copy",
+            "-map_metadata", "0", "-map_chapters", "0"]
+    for key, value in tags.items():
+        args += ["-metadata", f"{key}={value}"]
+    args += ["-id3v2_version", "3", "-f", "mp3"] if ext == ".mp3" else ["-movflags", "+faststart", "-f", "ipod"]
+    return [*args, out]
+
+
+def _tagged(ep, local, ext):
+    """A copy of an episode whose own tags say it's a podcast, or None if it
+    can't be made. Apple's firmware reads that from its database, but others
+    (ProkBox, Rockbox) read the file, and in iPod_Control/Music nothing else
+    tells an episode from a song. The sound, cover and chapters stay as they are."""
+    out = local + ".tagged" + ext
+    who = ep.author or ep.show
+    tags = {"genre": "Podcast", "title": ep.title, "album": ep.show, "artist": who, "album_artist": who}
+    r = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *tag_args(local, out, ext, tags)],
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False, **system.child_kwargs())
+    if r.returncode == 0:
+        return out
+    try:
+        os.remove(out)
+    except OSError:
+        pass
+    return None
+
+
 def _to_ipod(p, ep, local, ext, used):
     """Copy an episode into iPod_Control/Music and add it to the iPod's
     database as a podcast (in memory; saved with the rest of the sync)."""
     from .ipodsync import new_path
     db = p.ipod
+    tagged = _tagged(ep, local, ext)
+    if tagged is None:
+        p.notes.append(("warn", f"podcast {ep.show}: {ep.title}: couldn't write its tags, so a firmware other than "
+                                "Apple's may list it with the music"))
     path = new_path(used, db.musicdirs, ext)
     final = os.path.join(C.dest, *path.split("/"))
     os.makedirs(os.path.dirname(final), exist_ok=True)
-    shutil.copyfile(local, final)
+    try:
+        shutil.copyfile(tagged or local, final)
+    finally:
+        if tagged:
+            os.remove(tagged)
     meta = media.probe_meta(final)
     meta.update(title=ep.title, album=ep.show, albumartist=ep.author or ep.show,
                 artist=ep.author or ep.show, genre="Podcast", track=0, tracks=0, disc=0, discs=0,

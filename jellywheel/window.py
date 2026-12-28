@@ -6,6 +6,7 @@ cómo se sincroniza, la conexión con Jellyfin y la carpeta de la música, y agr
 Los cambios se guardan al instante en la configuración (core.CONF) y se copian al reproductor justo antes de su
 siguiente sincronización. python3 -m jellywheel.window. Ver README.md.
 """
+import collections
 import contextlib
 import json
 import os
@@ -22,14 +23,14 @@ gi.require_version("Graphene", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gsk, Gtk, Pango  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from jellywheel import carpetas, core, plataforma, videos  # noqa: E402
+from jellywheel import carpetas, core, fuentes, hablado, plataforma, sincro, videos  # noqa: E402
 from jellywheel.core import _, ngettext  # noqa: E402
 from jellywheel.plataforma import comun  # noqa: E402
 
 
 FASES = {"preparando": _("preparing…"), "scanning": _("checking the library…"), "syncing": _("copying…"),
          "finishing": _("saving the database…"), "stopping": _("stopping…"),
-         "videos": _("converting and copying videos…")}
+         "hablado": _("copying podcasts and audiobooks…"), "videos": _("converting and copying videos…")}
 
 
 # La tarjeta del reproductor y su barra de espacio. Solo variables de libadwaita 1.5 (siguen el acento y el modo
@@ -40,6 +41,7 @@ CSS = """
 .barra-capacidad { min-height: 12px; border-radius: 6px; background-color: alpha(currentColor, .1); }
 .punto { min-width: 10px; min-height: 10px; border-radius: 5px; }
 .segmento.musica, .punto.musica { background-color: @accent_bg_color; }
+.segmento.hablado, .punto.hablado { background-color: @green_4; }
 .segmento.videos, .punto.videos { background-color: @purple_3; }
 .segmento.no-cabe, .punto.no-cabe { background-color: @error_bg_color; }
 .segmento.otros, .punto.otros { background-color: @warning_bg_color; }
@@ -82,7 +84,7 @@ def icono_reproductor(r):
 class BarraCapacidad(Gtk.Box):
     """Barra segmentada, como la de iTunes: un Gtk.Box por segmento, coloreado por CSS (sigue el acento y el modo
     oscuro), con el ancho proporcional repartido en do_size_allocate. Lo que no ocupa ningún segmento es lo libre."""
-    CLASES = ("musica", "videos", "no-cabe", "otros", "reserva")
+    CLASES = ("musica", "hablado", "videos", "no-cabe", "otros", "reserva")
 
     def __init__(self):
         super().__init__(hexpand=True, valign=Gtk.Align.CENTER, overflow=Gtk.Overflow.HIDDEN,
@@ -145,6 +147,10 @@ class Ventana(Adw.ApplicationWindow):
         super().__init__(application=app, title="Jellywheel", default_width=620, default_height=700)
         self.reproductores, self.listas, self.actual = [], None, None
         self.datos_videos = None    # (videos.datos_jellyfin: las listas de video, las bibliotecas y sus favoritos)
+        # Podcasts y audiolibros, por lectura (lectura_hablada): lo que hay, por qué no se pudo leer, el hilo que lee
+        self.programas, self.error_hablado, self.leyendo_hablado = {}, {}, {}
+        self.tanda, self.por_armar = 0, collections.deque()    # las filas de programas que faltan (armar_filas)
+        self.grupo_hablado = self.forma_hablado = None
         self.biblioteca = None      # (carpetas.Biblioteca: lo que hay en la carpeta de la música; en modo carpetas)
         self.leyendo, self.error_biblioteca = None, None   # (el hilo que la lee; por qué no se pudo)
         self.vuelta = 0             # (cambia al recargar: lo que lea un hilo de antes se descarta)
@@ -159,7 +165,8 @@ class Ventana(Adw.ApplicationWindow):
         fabrica.connect("setup", self.selector_setup)
         fabrica.connect("bind", self.selector_bind)
         self.selector.set_factory(fabrica)
-        recargar = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text=_("Reload players and music"))
+        recargar = self.boton_recargar = Gtk.Button(icon_name="view-refresh-symbolic",
+                                                    tooltip_text=_("Reload players and music"))
         recargar.connect("clicked", lambda *_: self.cargar())
         for nombre, funcion in (("agregar", self.agregar_reproductor), ("preferencias", self.abrir_preferencias),
                                 ("registro", self.ver_registro), ("acerca", self.acerca)):
@@ -271,7 +278,7 @@ class Ventana(Adw.ApplicationWindow):
             self.barra = None               # terminó: vuelve a leer el estado del reproductor
             self.aviso_sync.set_revealed(False)
             self.barra_avance.set_visible(False)
-            self.recargar_reproductores()
+            self.recargar_reproductores(sincronizado=True)
         elif not e:
             self.mirar_conectados()
         return True
@@ -318,14 +325,26 @@ class Ventana(Adw.ApplicationWindow):
         self.archivo_avance.set_tooltip_text(archivo or None)
         self.archivo_avance.set_visible(bool(archivo))
 
-    def recargar_reproductores(self):
+    def recargar_reproductores(self, sincronizado=False):
+        """sincronizado: acaba de terminar una sincronización; también se leen otra vez los podcasts y audiolibros (lo que
+        se terminó ya salió), sin quitar de la vista los que hay."""
+        vuelta = self.vuelta
+
+        def listo(reps):
+            if vuelta == self.vuelta and not self.cargando:
+                self.cargado(reps, self.listas, None, self.datos_videos)
+                if sincronizado:
+                    for lectura in list(self.programas):
+                        self.leer_hablado(lectura)
+            return False
+
         def trabajar():
             try:
                 reps = core.reproductores()
             except Exception:  # noqa: BLE001
                 return
             medir(reps)
-            GLib.idle_add(self.cargado, reps, self.listas, None, self.datos_videos)
+            GLib.idle_add(listo, reps)
         threading.Thread(target=trabajar, daemon=True).start()
 
     # -------------------------------------------------------------- datos
@@ -333,6 +352,9 @@ class Ventana(Adw.ApplicationWindow):
     def cargar(self):
         self.vuelta += 1
         self.biblioteca = self.leyendo = self.error_biblioteca = None
+        self.programas, self.error_hablado, self.leyendo_hablado = {}, {}, {}
+        vuelta = self.vuelta
+        self.boton_recargar.set_sensitive(False)      # (hasta que termine: oprimirlo varias veces no suma lecturas)
         self.vaciar()
         self.aviso_jellyfin.set_revealed(False)
         self.aviso_desconectado.set_revealed(False)
@@ -342,7 +364,7 @@ class Ventana(Adw.ApplicationWindow):
 
         def trabajar():
             if core.problema_music_sync():
-                GLib.idle_add(self.cargado, [], None, None)
+                GLib.idle_add(self.cargado, [], None, None, None, vuelta)
                 return
             try:
                 reps = core.reproductores()
@@ -352,7 +374,7 @@ class Ventana(Adw.ApplicationWindow):
                 err = None
             medir(reps)
             if not core.settings.jellyfin():
-                GLib.idle_add(self.cargado, reps, None, err)     # (es opcional: con carpetas no hace falta)
+                GLib.idle_add(self.cargado, reps, None, err, None, vuelta)     # (es opcional: con carpetas no hace falta)
                 return
             try:
                 listas = core.listas_jellyfin()
@@ -364,10 +386,14 @@ class Ventana(Adw.ApplicationWindow):
                     datos_videos = videos.datos_jellyfin()
                 except Exception as e:  # noqa: BLE001 — sin videos se sigue viendo la música
                     core.registrar(f"couldn't read the videos in Jellyfin: {e}")
-            GLib.idle_add(self.cargado, reps, listas, err, datos_videos)
+            GLib.idle_add(self.cargado, reps, listas, err, datos_videos, vuelta)
         threading.Thread(target=trabajar, daemon=True).start()
 
-    def cargado(self, reps, listas, err, datos_videos=None):
+    def cargado(self, reps, listas, err, datos_videos=None, vuelta=None):
+        """vuelta: la de cuando se empezó a leer; si después se recargó, esto ya es viejo."""
+        if vuelta is not None and vuelta != self.vuelta:
+            return False
+        self.boton_recargar.set_sensitive(True)
         self.reproductores, self.listas, self.datos_videos = reps, listas, datos_videos
         anterior = self.actual["id"] if self.actual else getattr(self, "ultimo_id", None)
         self.cargando = True
@@ -386,6 +412,7 @@ class Ventana(Adw.ApplicationWindow):
         return False
 
     def vaciar(self):
+        self.tanda += 1           # (las filas que falten por armar eran de esta página)
         hijo = self.pagina.get_first_child()
         grupos = []
         while hijo is not None:      # (PreferencesPage guarda los grupos dentro de un scroll)
@@ -410,6 +437,9 @@ class Ventana(Adw.ApplicationWindow):
     def mostrar(self):
         if self.cargando:
             return
+        # (lo que medía la sección de podcasts: mientras se arma otra vez, la página no se encoge ni salta)
+        alto = (self.actual["id"], self.grupo_hablado.get_height()) if self.actual and self.grupo_hablado else None
+        self.grupo_hablado = None
         self.vaciar()
         self.barra = None
         for aviso in (self.aviso_sync, self.aviso_sin_jellyfin, self.aviso_jellyfin, self.aviso_desconectado,
@@ -480,7 +510,7 @@ class Ventana(Adw.ApplicationWindow):
             self.detalle = Adw.ExpanderRow(title=_("How It's Calculated"))
             self.filas_detalle = {}
             for clave, titulo in (("musica", _("Music")), ("extra", _("Menu Artwork and Database")),
-                                  ("videos", _("Videos")),
+                                  ("hablado", _("Podcasts and Audiobooks")), ("videos", _("Videos")),
                                   ("necesita", _("= Selection Size")), ("capacidad", _("Disk")),
                                   ("reserva", _("− Reserve music-sync Keeps Free")),
                                   ("otros", _("− Rockbox and Other Non-Music Files")),
@@ -506,6 +536,7 @@ class Ventana(Adw.ApplicationWindow):
             self.seccion_carpetas(c)
         else:
             self.seccion_listas(c)
+        self.seccion_hablado(c, alto[1] if alto and alto[0] == r["id"] else 0)
         if self.hay_datos:
             self.actualizar_total()
 
@@ -815,14 +846,17 @@ class Ventana(Adw.ApplicationWindow):
         legible = core.tamano_legible
         self.leyenda.remove_all()
         items = [("musica", _("Music"), "≈ " + legible(o["necesita"]))]
+        if o["hablado"]:
+            items.append(("hablado", _("Podcasts and Audiobooks"), "≈ " + legible(o["hablado"])))
         if o["videos"]:
             items.append(("videos", _("Videos"), "≈ " + legible(o["videos"])))
         if not o["capacidad"]:
             self.barra_espacio.poner({})
         else:
-            sobra = rep["musica_sobra"] + rep["videos_sobra"]
+            sobra = rep["musica_sobra"] + rep["hablado_sobra"] + rep["videos_sobra"]
             total = rep["total"]
-            self.barra_espacio.poner({"musica": rep["musica"] / total, "videos": rep["videos"] / total,
+            self.barra_espacio.poner({"musica": rep["musica"] / total, "hablado": rep["hablado"] / total,
+                                      "videos": rep["videos"] / total,
                                       "no-cabe": sobra / total, "otros": o["otros"] / total,
                                       "reserva": o["reserva"] / total})
             libre = rep["libre"]
@@ -853,15 +887,18 @@ class Ventana(Adw.ApplicationWindow):
         c = core.conf_de(core.cargar_conf(), r["id"])
         if self.modo == core.CARPETAS:
             elegidas = None
-            o = core.ocupacion_de(r, carpetas.Seleccion(self.biblioteca, c).canciones(), videos_fijos=True)
+            o = core.ocupacion_de(r, carpetas.Seleccion(self.biblioteca, c).canciones(), videos_fijos=True,
+                                  hablado_fijo=not hablado.activo(c))
         else:
             elegidas = core.elegidas_de(c, self.listas)
-            o = core.ocupacion(r, self.listas, elegidas)
+            o = core.ocupacion(r, self.listas, elegidas, hablado_fijo=not hablado.activo(c))
         o["n_videos"], o["videos"] = self.videos_elegidos(r, c)
+        o["episodios"], o["libros"], o["hablado"] = self.hablado_elegido(r, c)
+        elegido = o["necesita"] + o["hablado"] + o["videos"]
         legible = core.tamano_legible
         if not o["capacidad"]:       # (nunca se conectó aquí y music-sync no guardó su tamaño)
             o["disponible"] = 0
-        rep = core.reparto(o, o["videos"])
+        rep = core.reparto(o, o["videos"], o["hablado"])
         fraccion = rep["fraccion"]
         sobran = o["necesita"] - o["disponible"] if o["disponible"] else 0
 
@@ -885,16 +922,22 @@ class Ventana(Adw.ApplicationWindow):
                 aviso = _("⚠ Over by ≈ {size}: uncheck some music. It won't sync like this.")
             texto = aviso.format(size=legible(sobran)) + "\n" + texto
             self.resumen.set_css_classes(["error"])
-        elif o["videos"]:
-            # TRANSLATORS: {songs} is "2,982 songs" and {videos} is "312 videos"
+        elif o["hablado"] or o["videos"]:
+            demas = self.textos_hablado(o)
+            if o["videos"]:
+                demas.append(ngettext("{n} video", "{n} videos", o["n_videos"]).format(n=o["n_videos"]))
+            # TRANSLATORS: {songs} is "2,982 songs" and {videos} is "312 videos" or "12 episodes · 3 audiobooks"
             texto = _("≈ {needed} of {available} · {songs} · {videos} · ≈ {left} left").format(
-                needed=legible(o["necesita"] + o["videos"]), available=legible(o["disponible"]),
+                needed=legible(elegido), available=legible(o["disponible"]),
                 songs=ngettext("{n} song", "{n} songs", n).format(n=n),
-                videos=ngettext("{n} video", "{n} videos", o["n_videos"]).format(n=o["n_videos"]),
+                videos=" · ".join(demas),
                 left=legible(rep["libre"]))
             if rep["videos_sobra"]:
                 texto = _("⚠ The videos go over by ≈ {size}: the ones that fit are copied, in order, and the rest "
                           "are left out.").format(size=legible(rep["videos_sobra"])) + "\n" + texto
+            if rep["hablado_sobra"]:
+                texto = _("⚠ The podcasts and audiobooks go over by ≈ {size}: the ones that fit are copied, and the "
+                          "rest are left out.").format(size=legible(rep["hablado_sobra"])) + "\n" + texto
             self.resumen.set_css_classes(["warning"] if fraccion > CASI else [])
         else:
             texto = ngettext("≈ {needed} of {available} · {n} song · ≈ {left} left",
@@ -939,7 +982,8 @@ class Ventana(Adw.ApplicationWindow):
                                   n=o["n_videos"], rate=_("{size}/min").format(
                                       size=legible(videos.BYTES_POR_SEGUNDO * 60))) if o["videos"] else None,
                               "≈ " + legible(o["videos"])),
-                   "necesita": (None, "≈ " + legible(o["necesita"] + o["videos"])),
+                   "hablado": (" · ".join(self.textos_hablado(o)) or None, "≈ " + legible(o["hablado"])),
+                   "necesita": (None, "≈ " + legible(elegido)),
                    "capacidad": (None, legible(o["capacidad"])),
                    "reserva": (None, legible(o["reserva"])),
                    "otros": (None if o["medida"] else _("not measured: plug in the player"), legible(o["otros"])),
@@ -970,7 +1014,7 @@ class Ventana(Adw.ApplicationWindow):
                 num.set_css_classes(["numeric"])
 
         # (para el ícono de la barra: «selección 83 %»)
-        self.guardar(seleccion={"necesita": o["necesita"] + o["videos"], "disponible": o["disponible"],
+        self.guardar(seleccion={"necesita": elegido, "disponible": o["disponible"],
                                 "fecha": time.strftime("%Y-%m-%d %H:%M")})
 
     # -------------------------------------------------------------- cambios
@@ -1129,6 +1173,428 @@ class Ventana(Adw.ApplicationWindow):
         else:
             self.actualizar_total()
 
+    # -------------------------------------------------------------- podcasts y audiolibros
+
+    def seccion_hablado(self, c, alto=0):
+        """Podcasts y audiolibros (fuentes.py, hablado.py): apagado por defecto. Su contenido se cambia en su lugar
+        (llenar_hablado), sin volver a armar la página: así el desplazamiento no se mueve."""
+        g = self.grupo_hablado = Adw.PreferencesGroup(
+            title=_("Podcasts and Audiobooks"),
+            description=_("From Audiobookshelf or from a folder on this computer. They're copied after the music. "
+                          "Jellywheel only removes the ones it copied."))
+        self.pagina.add(g)
+        self.partes_hablado, self.filas_hablado = [], {}
+        sw = Adw.SwitchRow(title=_("Copy Podcasts and Audiobooks"), active=bool(hablado.conf_hablado(c)["hablado"]))
+        if self.medida.get("hablado"):
+            sw.set_subtitle(_("Turning it off leaves on the player what was already copied. To take something off, "
+                              "uncheck it and sync."))
+        sw.connect("notify::active", self.cambio_hablado)
+        g.add(sw)
+        self.llenar_hablado(c, alto)
+
+    def fuente_hablada(self, c):
+        """El origen elegido; mientras no se haya elegido ninguno, el que esté configurado."""
+        if "hablado_fuente" not in c and not fuentes.conf_abs() and any(fuentes.carpetas().values()):
+            return fuentes.CARPETA
+        return hablado.conf_hablado(c)["hablado_fuente"]
+
+    def parte_hablado(self, w):
+        self.grupo_hablado.add(w)
+        self.partes_hablado.append(w)
+
+    def llenar_hablado(self, c=None, alto=0):
+        """Lo que va debajo del interruptor: el origen y sus programas, o por qué no se ven. alto: lo que medía."""
+        c = c or core.conf_de(core.cargar_conf(), self.actual["id"])
+        for w in self.partes_hablado:
+            self.grupo_hablado.remove(w)
+        self.partes_hablado, self.filas_hablado, self.forma_hablado = [], {}, None
+        self.tanda += 1
+        self.por_armar.clear()
+        self.grupo_hablado.set_size_request(-1, -1)
+        if not hablado.conf_hablado(c)["hablado"]:
+            return
+        self.origen_hablado(c)
+        if self.por_armar:
+            self.grupo_hablado.set_size_request(-1, alto or -1)
+            if self.armar_filas(self.tanda):
+                GLib.idle_add(self.armar_filas, self.tanda)
+
+    def armar_filas(self, tanda):
+        """Arma filas de programas por un momento y sigue cuando la ventana esté libre: con cientos se congelaba."""
+        if tanda != self.tanda:
+            return False
+        hasta = time.monotonic() + 0.015
+        while self.por_armar and time.monotonic() < hasta:
+            grupo, f, args = self.por_armar.popleft()
+            grupo.add(f(*args))
+        if not self.por_armar:
+            self.grupo_hablado.set_size_request(-1, -1)
+        return bool(self.por_armar)
+
+    def origen_hablado(self, c):
+        con_abs, con_carpeta = bool(fuentes.conf_abs()), any(fuentes.carpetas().values())
+        if not con_abs and not con_carpeta:
+            self.parte_hablado(self.fila_preferencias(
+                _("Nothing Set Up Yet"), _("Add your Audiobookshelf server or choose a folder on this computer")))
+            return
+        fuente, primero = self.fuente_hablada(c), None
+        for cual, titulo, sub in (
+                (fuentes.ABS, "Audiobookshelf", _("Knows what you've finished: it comes off the player by itself")),
+                (fuentes.CARPETA, _("Folder on This Computer"), _("You manage it by hand"))):
+            f = Adw.ActionRow(title=titulo, subtitle=sub)
+            radio = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=cual == fuente)
+            if primero is None:
+                primero = radio
+            else:
+                radio.set_group(primero)
+            radio.connect("toggled", self.cambio_fuente_hablada, cual)
+            f.add_prefix(radio)
+            f.set_activatable_widget(radio)
+            self.parte_hablado(f)
+        if fuente == fuentes.ABS and not con_abs:
+            self.parte_hablado(self.fila_preferencias(_("Audiobookshelf Isn't Set Up"), _("Add its address and API key")))
+        elif fuente == fuentes.CARPETA and not con_carpeta:
+            self.parte_hablado(self.fila_preferencias(_("No Folder Chosen"),
+                                                      _("Choose the folder of your podcasts or audiobooks")))
+        else:
+            if fuente == fuentes.ABS and self.actual["conectado"] and self.medida.get("sin_registro"):
+                self.parte_hablado(self.fila_sin_registro())
+            self.programas_hablados(c, fuente)
+
+    def fila_sin_registro(self):
+        """ProkBox5g y Rockbox solo anotan lo que se escucha si su registro está encendido (core.sin_registro)."""
+        sub = _("Until its play log is on, what you finish in that firmware doesn't count. Add the line “play log: on” to "
+                ".rockbox/config.cfg on the player and restart it.")
+        if self.actual["ipod"]:
+            sub += " " + _("What you finish in Apple's firmware does count.")
+        f = fila(_("ProkBox5g or Rockbox Isn't Noting What You Hear"), sub)
+        f.add_prefix(Gtk.Image(icon_name="dialog-information-symbolic"))
+        return f
+
+    def fila_preferencias(self, titulo, sub):
+        f = fila(titulo, sub)
+        boton = Gtk.Button(label=_("Preferences…"), valign=Gtk.Align.CENTER)
+        boton.connect("clicked", lambda *_a: self.abrir_preferencias())
+        f.add_suffix(boton)
+        return f
+
+    def fila_error_hablado(self, lectura):
+        fuente, _tipos = lectura
+        f = fila(_("Couldn't Read Audiobookshelf") if fuente == fuentes.ABS else _("Couldn't Read the Folder"),
+                 con_punto(self.error_hablado[lectura]) + " " +
+                 _("Until it can be read, nothing changes in the podcasts and audiobooks on the player."))
+        f.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic"))
+        otra = Gtk.Button(label=_("Try Again"), valign=Gtk.Align.CENTER)
+        otra.connect("clicked", lambda *_a: self.releer_hablado(lectura))
+        f.add_suffix(otra)
+        return f
+
+    def leer_hablado(self, lectura):
+        """Lee en un hilo. Lo que llegue después de recargar se descarta (vuelta)."""
+        if lectura in self.leyendo_hablado:
+            return
+        vuelta = self.vuelta
+
+        def trabajar():
+            try:
+                programas, error = fuentes.leer(*lectura, detener=lambda: vuelta != self.vuelta), None
+            except Exception as e:  # noqa: BLE001 — se dice en la sección; la música se sigue viendo
+                if vuelta != self.vuelta:
+                    return           # (se recargó: esto ya no interesa)
+                core.registrar(f"window: couldn't read the podcasts and audiobooks: {e}")
+                programas, error = None, str(e)
+            GLib.idle_add(self.hablado_leido, vuelta, lectura, programas, error)
+        self.leyendo_hablado[lectura] = threading.Thread(target=trabajar, daemon=True)
+        self.leyendo_hablado[lectura].start()
+
+    def releer_hablado(self, lectura):
+        self.error_hablado.pop(lectura, None)
+        GLib.idle_add(self.refrescar_hablado)      # (el botón oprimido está en lo que se cambia)
+
+    def hablado_leido(self, vuelta, lectura, programas, error):
+        if vuelta != self.vuelta:
+            return False
+        self.leyendo_hablado.pop(lectura, None)
+        if error is None:
+            self.programas[lectura] = programas
+            self.error_hablado.pop(lectura, None)
+        else:
+            self.programas.pop(lectura, None)
+            self.error_hablado[lectura] = error
+        if self.actual is None or self.grupo_hablado is None or not self.partes_hablado:
+            return False
+        c = core.conf_de(core.cargar_conf(), self.actual["id"])
+        if self.por_armar or self.forma_hablado is None or self.forma_hablado != self.forma_de(c):
+            return self.refrescar_hablado()
+        fuente = self.fuente_hablada(c)           # (los mismos programas: solo cambian sus cuentas)
+        for p in (p for ps in self.programas.values() for p in ps):
+            if p["id"] in self.filas_hablado:
+                self.poner_texto_programa(c, p, fuente)
+        if self.hay_datos:
+            self.actualizar_total()
+        return False
+
+    def forma_de(self, c):
+        """Qué filas tiene la sección, para saber si hay que armarlas otra vez."""
+        fuente, forma = self.fuente_hablada(c), []
+        for tipo in ("podcast", "libro"):
+            lectura = lectura_hablada(fuente, tipo)
+            de_aqui = [p for p in self.programas.get(lectura) or () if p["tipo"] == tipo]
+            forma.append((lectura, self.error_hablado.get(lectura), lectura in self.programas,
+                          faltan_hablados(c, fuente, tipo, de_aqui), [(p["id"], p["titulo"]) for p in de_aqui]))
+        return forma
+
+    def refrescar_hablado(self):
+        """Rehace la sección y las cuentas de la tarjeta; nada más de la página cambia."""
+        if self.actual is None or self.grupo_hablado is None:
+            return False
+        self.llenar_hablado(alto=self.grupo_hablado.get_height())
+        if self.hay_datos:
+            self.actualizar_total()
+        return False
+
+    def programas_hablados(self, c, fuente):
+        """Los dos grupos, Podcasts y Audiobooks, con una fila por programa. Con carpetas se lee cada una aparte: si
+        falla la de audiolibros, los podcasts se ven igual."""
+        con_abs = fuente == fuentes.ABS
+        if con_abs:            # (una sola lectura: lo que le pase vale para los dos)
+            lectura = lectura_hablada(fuente, "podcast")
+            if lectura in self.error_hablado:
+                self.parte_hablado(self.fila_error_hablado(lectura))
+                return
+            if lectura not in self.programas:
+                self.parte_hablado(fila_leyendo())
+                self.leer_hablado(lectura)
+                return
+        self.recordar_hablado()
+        conf = hablado.conf_hablado(c)
+        textos = {
+            ("podcast", True): _("Each one keeps its newest unfinished episodes on the player. What you finish, there "
+                                 "or in Audiobookshelf, comes off by itself and gets marked as finished in "
+                                 "Audiobookshelf."),
+            ("libro", True): _("Each one goes whole, and comes off once you finish it."),
+            ("podcast", False): _("Every episode in the folder goes on the player, and one you delete from the folder comes "
+                                  "off. To take off a whole podcast, uncheck it before you delete it."),
+            ("libro", False): _("Each one goes whole. To take one off, uncheck it before you delete it from the "
+                                "folder.")}
+        for tipo, titulo in (("podcast", _("Podcasts")), ("libro", _("Audiobooks"))):
+            elegidos, lectura = conf[clave_hablada(fuente, tipo)], lectura_hablada(fuente, tipo)
+            if lectura is None and not elegidos:
+                continue               # (sin carpeta para esto)
+            g = Adw.PreferencesGroup(title=titulo, description=textos[tipo, con_abs], margin_top=18)
+            self.parte_hablado(g)
+            if lectura in self.error_hablado:
+                g.add(self.fila_error_hablado(lectura))
+                continue
+            if lectura and lectura not in self.programas:
+                g.add(fila_leyendo())
+                self.leer_hablado(lectura)
+                continue
+            de_aqui = [p for p in self.programas.get(lectura) or () if p["tipo"] == tipo]
+            for i in faltan_hablados(c, fuente, tipo, de_aqui):
+                g.add(self.fila_hablado_faltante(c, i, clave_hablada(fuente, tipo), con_abs))
+            for p in de_aqui:
+                self.por_armar.append((g, self.fila_programa, (c, p, fuente, p["id"] in elegidos)))
+            if not de_aqui and lectura:
+                g.add(fila(_("No Podcasts Here Yet") if tipo == "podcast" else _("No Audiobooks Here Yet"),
+                           _("Add them in Audiobookshelf and reload") if con_abs else
+                           _("Put them in the folder and reload")))
+        self.forma_hablado = self.forma_de(c)
+
+    def fila_programa(self, c, p, fuente, elegido):
+        f = Adw.ActionRow(title=plano(p["titulo"]))
+        chk = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=elegido)
+        chk.connect("toggled", self.cambio_programa, p, fuente)
+        f.add_prefix(chk)
+        f.set_activatable_widget(chk)
+        self.filas_hablado[p["id"]] = [f, None]
+        self.poner_texto_programa(c, p, fuente)
+        if elegido:
+            self.poner_numero(c, p, fuente)
+        return f
+
+    def poner_numero(self, c, p, fuente):
+        """Cuántos episodios van, en un podcast marcado de Audiobookshelf. Se arma al marcarlo la primera vez."""
+        f, num = self.filas_hablado[p["id"]]
+        if num is not None or fuente != fuentes.ABS or p["tipo"] != "podcast":
+            return
+        num = Gtk.SpinButton.new_with_range(1, MAX_EPISODIOS, 1)
+        num.set_value(hablado.conf_hablado(c)["episodios"].get(p["id"], hablado.EPISODIOS))
+        num.set_width_chars(2)
+        num.set_valign(Gtk.Align.CENTER)
+        num.set_tooltip_text(_("Episodes to keep on the player"))
+        num.update_property([Gtk.AccessibleProperty.LABEL], [_("Episodes to keep on the player")])
+        sin_rueda(num)
+        num.connect("value-changed", self.cambio_episodios, p, fuente)
+        f.add_suffix(num)
+        self.filas_hablado[p["id"]][1] = num
+
+    def poner_texto_programa(self, c, p, fuente):
+        self.filas_hablado[p["id"]][0].set_subtitle(plano(self.texto_programa(c, p, fuente)))
+
+    def texto_programa(self, c, p, fuente):
+        """Autor · cuántos episodios · lo que ocupa en el reproductor lo que va de él o, sin marcar, lo que agregaría."""
+        clave = clave_hablada(fuente, p["tipo"])
+        solo = {**c, "hablado": True, "hablado_fuente": fuente, "podcasts_abs": [], "libros_abs": [],
+                "podcasts_carpeta": [], "libros_carpeta": [], clave: [p["id"]]}
+        van = hablado.seleccion(solo, [p])
+        n = len(p["piezas"])
+        partes = [p["autor"]] if p.get("autor") and p["autor"] != p["titulo"] else []
+        if p["tipo"] == "podcast":
+            partes.append(ngettext("{n} episode", "{n} episodes", n).format(n=n))
+        elif n > 1:
+            partes.append(ngettext("{n} file", "{n} files", n).format(n=n))
+        seg = int(sum(x["seg"] or 0 for x in p["piezas"])) if p["tipo"] == "libro" else 0
+        if seg:
+            partes.append(duracion(seg))
+        tamano = core.tamano_legible(sum(hablado.estimado(x) for x in van.values()))
+        marcado, k = p["id"] in hablado.conf_hablado(c)[clave], len(van)
+        if not van:
+            if n:
+                partes.append(_("finished: nothing to copy"))
+        elif k == n:
+            partes.append((_("≈ {size} on the player") if marcado else _("would add ≈ {size}")).format(size=tamano))
+        else:
+            partes.append((ngettext("{n} goes on the player: ≈ {size}", "{n} go on the player: ≈ {size}", k) if marcado
+                           else ngettext("would add {n}: ≈ {size}", "would add {n}: ≈ {size}", k)).format(
+                n=k, size=tamano))
+        return " · ".join(partes)
+
+    def fila_hablado_faltante(self, c, pid, clave, con_abs):
+        """El aviso de un programa elegido que ya no está en el origen, como fila_faltante."""
+        nombre = (c.get(core.NOMBRES_HABLADO) or {}).get(pid) or ("" if con_abs else os.path.basename(pid.split(":", 2)[-1]))
+        titulo = _("“{name}” Isn't There").format(name=nombre) if nombre else _("A Chosen Program Isn't There")
+        sub = (_("It was chosen and is no longer in Audiobookshelf: while it's here, no podcasts or audiobooks sync. "
+                 "Remove it.") if con_abs else
+               _("It was chosen and is no longer in the folder: while it's here, no podcasts or audiobooks sync. "
+                 "Remove it."))
+        f = Adw.ActionRow(title=plano(titulo), subtitle=sub, tooltip_text=pid)
+        f.add_css_class("error")
+        f.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic"))
+        quitar = Gtk.Button(label=_("Remove"), valign=Gtk.Align.CENTER)
+        quitar.connect("clicked", self.quitar_hablado, f, clave, pid)
+        f.add_suffix(quitar)
+        return f
+
+    def recordar_hablado(self):
+        """Guarda el título de los programas elegidos, para poder nombrar uno que después falte."""
+        with contextlib.suppress(OSError, core.ConfDanada):
+            core.recordar_hablado(self.actual["id"], CLAVES_HABLADAS.values(),
+                                  [p for programas in self.programas.values() for p in programas])
+
+    def hablado_elegido(self, r, c):
+        """(episodios, audiolibros, bytes estimados) de lo que iría a r. Si algo de lo elegido no se ha leído o falta, la
+        sincronización deja lo que haya: cuenta lo medido en el reproductor."""
+        if not hablado.activo(c):
+            return 0, 0, 0
+        conf, programas = hablado.conf_hablado(c), []
+        fuente = conf["hablado_fuente"]
+        for tipo in ("podcast", "libro"):
+            if conf[clave_hablada(fuente, tipo)]:
+                de_aqui = [p for p in self.programas.get(lectura_hablada(fuente, tipo)) or () if p["tipo"] == tipo]
+                if faltan_hablados(c, fuente, tipo, de_aqui):
+                    return 0, 0, int(self.medida.get("hablado") or 0)
+                programas += de_aqui
+        piezas = hablado.seleccion(c, programas).values()
+        return (sum(1 for p in piezas if p["tipo"] == "podcast"),
+                len({p["programa"] for p in piezas if p["tipo"] == "libro"}), sum(hablado.estimado(p) for p in piezas))
+
+    def textos_hablado(self, o):
+        """[«12 episodios», «3 audiolibros»], solo lo que haya."""
+        return ([ngettext("{n} episode", "{n} episodes", o["episodios"]).format(n=o["episodios"])]
+                if o["episodios"] else []) + (
+            [ngettext("{n} audiobook", "{n} audiobooks", o["libros"]).format(n=o["libros"])] if o["libros"] else [])
+
+    def cambio_hablado(self, sw, _p):
+        valores = {"hablado": sw.get_active()}
+        if sw.get_active():
+            c = core.conf_de(core.cargar_conf(), self.actual["id"])
+            if fuentes.conf_abs() or any(fuentes.carpetas().values()):
+                valores["hablado_fuente"] = self.fuente_hablada(c)
+        if self.guardar(**valores) is not None:
+            self.refrescar_hablado()
+
+    def cambio_fuente_hablada(self, radio, fuente):
+        """Pasar al otro origen: si hay algo copiado o elegido, se pregunta, como en cambio_modo."""
+        if not radio.get_active():
+            return
+        r = self.actual
+        c = core.conf_de(core.cargar_conf(), r["id"])
+        conf, antes = hablado.conf_hablado(c), self.fuente_hablada(c)
+        if fuente == antes:
+            return
+
+        def cambiar():
+            if self.actual and self.actual["id"] == r["id"]:
+                self.guardar(hablado_fuente=fuente)
+            self.refrescar_hablado()
+        if not self.medida.get("hablado") and not any(conf[clave_hablada(antes, t)] for t in ("podcast", "libro")):
+            GLib.idle_add(lambda: cambiar() and False)      # (el radio oprimido está en lo que se cambia)
+            return
+        if any(conf[clave_hablada(fuente, t)] for t in ("podcast", "libro")):
+            cuerpo = _("Its next sync leaves on the player only the podcasts and audiobooks already chosen there, and takes "
+                       "off the ones that came from the other source.")
+        else:
+            cuerpo = _("Nothing comes off the player until you choose something there. From then on, its next sync takes off "
+                       "the podcasts and audiobooks that came from the other source.")
+        cuerpo += " " + _("What's chosen now is kept, in case you come back.")
+        self.confirmar(_("Use Audiobookshelf?") if fuente == fuentes.ABS else _("Use a Folder on This Computer?"), cuerpo,
+                       _("Change"), cambiar, si_no=self.refrescar_hablado)
+
+    def cambio_programa(self, chk, p, fuente):
+        """Marcar o desmarcar uno: solo cambian su fila y las cuentas."""
+        clave, si = clave_hablada(fuente, p["tipo"]), chk.get_active()
+        c = core.conf_de(core.cargar_conf(), self.actual["id"])
+        ids = [i for i in hablado.conf_hablado(c)[clave] if i != p["id"]] + ([p["id"]] if si else [])
+        c = self.guardar(hablado_fuente=fuente, **{clave: ids})
+        if c is None:
+            return
+        self.recordar_hablado()
+        if si:
+            self.poner_numero(c, p, fuente)
+        num = self.filas_hablado[p["id"]][1]
+        if num is not None:
+            num.set_visible(si)
+        self.poner_texto_programa(c, self.programa_leido(p), fuente)
+        if self.hay_datos:
+            self.actualizar_total()
+
+    def programa_leido(self, p):
+        """p como está en la última lectura (la fila puede ser de una anterior)."""
+        return next((x for ps in self.programas.values() for x in ps if x["id"] == p["id"]), p)
+
+    def cambio_episodios(self, num, p, fuente):
+        c = core.conf_de(core.cargar_conf(), self.actual["id"])
+        c = self.guardar(episodios={**hablado.conf_hablado(c)["episodios"], p["id"]: num.get_value_as_int()})
+        if c is None:
+            return
+        self.poner_texto_programa(c, self.programa_leido(p), fuente)
+        if self.hay_datos:
+            self.actualizar_total()
+
+    def quitar_hablado(self, _b, f, clave, pid):
+        """Quita uno que falta. Solo se va su fila, y el foco del teclado pasa a la de al lado."""
+        c = core.conf_de(core.cargar_conf(), self.actual["id"])
+        c = self.guardar(**{clave: [i for i in hablado.conf_hablado(c)[clave] if i != pid]})
+        if c is None:
+            return
+        vecina = f.get_next_sibling() or f.get_prev_sibling()
+        if vecina is None:
+            GLib.idle_add(self.refrescar_hablado)
+            return
+
+        def quitar():
+            if f.get_root() is None:       # (la sección ya se armó otra vez)
+                return False
+            vecina.child_focus(Gtk.DirectionType.TAB_FORWARD)
+            grupo = f.get_ancestor(Adw.PreferencesGroup)
+            grupo.remove(f)
+            self.forma_hablado = self.forma_de(c)
+            if self.hay_datos:
+                self.actualizar_total()
+            return False
+        GLib.idle_add(quitar)
+
     # -------------------------------------------------------------- videos
 
     def seccion_videos(self, r, c):
@@ -1244,19 +1710,25 @@ class Ventana(Adw.ApplicationWindow):
                     raise core.SinSeleccion(_("Choose what to sync first."))
                 vista = core.huella(c) if primera else None
                 codigo, salida = core.correr("preview", r["id"], "--details")
+                if not codigo:
+                    # (se vuelve a leer: music-sync pudo montar el reproductor)
+                    texto, se_sabe = sincro.vista_hablado(fresco(r), c)
+                    salida += texto
             except Exception as e:  # noqa: BLE001
                 codigo, salida, vista = 1, str(e), None
             titulo = _("What would change on {player}").format(player=r["nombre"])
             if primera and vista and codigo == 0:
-                GLib.idle_add(self.dialogo_texto, titulo, salida, lambda: self.primera_confirmada(r, vista))
+                GLib.idle_add(self.dialogo_texto, titulo, salida,
+                              lambda: self.primera_confirmada(r, vista, not se_sabe))
             else:
                 GLib.idle_add(self.dialogo_texto, titulo, salida)
         threading.Thread(target=trabajar, daemon=True).start()
 
-    def primera_confirmada(self, r, vista):
-        """El usuario vio la vista previa de la primera sincronización y la aceptó (core.falta_confirmar)."""
+    def primera_confirmada(self, r, vista, sin_hablado=False):
+        """El usuario vio la vista previa de la primera sincronización y la aceptó (core.falta_confirmar). sin_hablado:
+        no se le pudo mostrar qué cambiaría en los podcasts y audiolibros."""
         try:
-            core.confirmar_primera(r["id"], vista)
+            core.confirmar_primera(r["id"], vista, sin_hablado)
         except (OSError, core.ConfDanada):
             self.toasts.add_toast(Adw.Toast(title=_("The settings are damaged: the change wasn't saved."), timeout=8))
             return
@@ -1318,7 +1790,8 @@ class Ventana(Adw.ApplicationWindow):
                                   website=core.WEB, issue_url=core.WEB + "/issues",
                                   debug_info=core.diagnostico(), debug_info_filename="jellywheel.txt",
                                   comments=_("Puts your music on an iPod or a music player, from Jellyfin playlists or "
-                                             "from folders, and keeps it in sync when you plug it in."))
+                                             "from folders, and keeps it in sync when you plug it in. Podcasts and "
+                                             "audiobooks too."))
         # TRANSLATORS: credit for the program that does the syncing
         dialogo.add_credit_section(_("Syncing by"), ["music-sync, Ballycon https://github.com/harry42203/music-sync"])
         dialogo.present(self)
@@ -1383,9 +1856,68 @@ def probar_jellyfin(cfg):
         address=conexion["url"], n=n)
 
 
-def pedir_carpeta(ventana, al_elegir):
-    """El diálogo del sistema para elegir la carpeta de la música; al_elegir(ruta) si se eligió una."""
-    dialogo = Gtk.FileDialog(title=_("Music Folder"))
+def probar_audiobookshelf(url, token):
+    """El resultado de probar la conexión, en palabras del usuario. fuentes.ErrorFuente ya lo dice así, sin la llave."""
+    try:
+        d = fuentes.probar_abs(url, token)
+    except Exception as e:  # noqa: BLE001
+        core.registrar(f"Audiobookshelf test: {e}")
+        return con_punto(str(e)) if isinstance(e, fuentes.ErrorFuente) else _(
+            "Audiobookshelf answered with an error (details in the log).")
+    return " · ".join((
+        _("Connected as {user}").format(user=d["usuario"]),
+        ngettext("{n} podcast", "{n} podcasts", d["podcasts"]).format(n=d["podcasts"]),
+        ngettext("{n} audiobook", "{n} audiobooks", d["libros"]).format(n=d["libros"])))
+
+
+CLAVES_HABLADAS = {(fuentes.ABS, "podcast"): "podcasts_abs", (fuentes.ABS, "libro"): "libros_abs",
+                   (fuentes.CARPETA, "podcast"): "podcasts_carpeta", (fuentes.CARPETA, "libro"): "libros_carpeta"}
+MAX_EPISODIOS = 99
+
+
+def clave_hablada(fuente, tipo):
+    """Dónde se guarda lo elegido de ese origen: cada uno conserva lo suyo al pasar al otro."""
+    return CLAVES_HABLADAS[fuente, tipo]
+
+
+def lectura_hablada(fuente, tipo):
+    """Los argumentos de fuentes.leer con que se lee ese tipo; None si no tiene carpeta. Audiobookshelf se lee de una vez
+    (no tener audiolibros allá no es un error); las carpetas, cada una aparte (un disco desconectado sí lo es)."""
+    if fuente == fuentes.ABS:
+        return fuente, ("podcast", "libro")
+    return (fuente, (tipo,)) if fuentes.carpetas().get(tipo) else None
+
+
+def faltan_hablados(c, fuente, tipo, programas):
+    """Los elegidos de ese tipo que no están en programas."""
+    elegidos = hablado.conf_hablado(c)[clave_hablada(fuente, tipo)]
+    faltan = set(hablado.faltantes(c, programas))
+    return [i for i in elegidos if i in faltan]
+
+
+def fila_leyendo():
+    f = Adw.ActionRow(title=_("Reading podcasts and audiobooks…"))
+    f.add_prefix(Gtk.Spinner(spinning=True))
+    return f
+
+
+def con_punto(texto):
+    """Un error (van en minúscula, para ir después de dos puntos) como una frase."""
+    texto = texto.strip()[:1].upper() + texto.strip()[1:]
+    return sincro.con_punto(texto)
+
+
+def sin_rueda(num):
+    """La rueda del ratón sobre un número lo cambiaría sin querer al recorrer la página."""
+    for x in list(num.observe_controllers()):
+        if isinstance(x, Gtk.EventControllerScroll):
+            num.remove_controller(x)
+
+
+def pedir_carpeta(ventana, al_elegir, titulo=None):
+    """El diálogo del sistema para elegir una carpeta (la de la música, si no se dice otra); al_elegir(ruta) si se
+    eligió una."""
+    dialogo = Gtk.FileDialog(title=titulo or _("Music Folder"))
 
     def elegida(d, resultado):
         try:
@@ -1605,7 +2137,8 @@ def cerrar_con_escape(ventana):
 
 class Preferencias(Adw.Window):
     """La conexión con Jellyfin y la carpeta de la música. Lo guarda music-sync, en su configuración: la llave queda
-    en un archivo que solo lee el usuario (settings.set_jellyfin)."""
+    en un archivo que solo lee el usuario (settings.set_jellyfin). La de Audiobookshelf, igual (fuentes.guardar_abs); las
+    carpetas de podcasts y audiolibros, en core.PREFERENCIAS."""
 
     def __init__(self, padre, al_guardar):
         super().__init__(transient_for=padre, modal=True, title=_("Preferences"), default_width=560,
@@ -1627,7 +2160,7 @@ class Preferencias(Adw.Window):
         for w in (self.local, self.remota, self.usuario, self.llave):
             g.add(w)
         self.prueba = Adw.ActionRow(title=_("Test Connection"), subtitle=_("Not tested"))
-        probar = Gtk.Button(label=_("Test"), valign=Gtk.Align.CENTER)
+        probar = self.boton_probar = Gtk.Button(label=_("Test"), valign=Gtk.Align.CENTER)
         probar.connect("clicked", self.probar)
         self.prueba.add_suffix(probar)
         g.add(self.prueba)
@@ -1643,6 +2176,45 @@ class Preferencias(Adw.Window):
         elegir.connect("clicked", self.elegir_carpeta)
         self.fila_carpeta.add_suffix(elegir)
         g.add(self.fila_carpeta)
+        pagina.add(g)
+
+        abs_ = fuentes.conf_abs() or {}
+        self.tiene_llave_abs = bool(abs_.get("token"))
+        g = Adw.PreferencesGroup(title=_("Audiobookshelf (optional)"),
+                                 description=_("For podcasts and audiobooks. Create the API key in Audiobookshelf: "
+                                               "Settings → API Keys. It's saved only for your user. Jellywheel only "
+                                               "reads your library and marks what you finish."))
+        self.abs_url = Adw.EntryRow(title=_("Address (e.g. http://audiobookshelf.local:13378)"),
+                                    text=abs_.get("url") or "")
+        self.abs_llave = Adw.PasswordEntryRow(title=_("API Key (saved: leave it empty to keep it)")
+                                              if self.tiene_llave_abs else _("API Key"))
+        self.prueba_abs = Adw.ActionRow(title=_("Test Connection"), subtitle=_("Not tested"))
+        probar = self.boton_probar_abs = Gtk.Button(label=_("Test"), valign=Gtk.Align.CENTER)
+        probar.connect("clicked", self.probar_abs)
+        self.prueba_abs.add_suffix(probar)
+        for w in (self.abs_url, self.abs_llave, self.prueba_abs):
+            g.add(w)
+        pagina.add(g)
+
+        g = Adw.PreferencesGroup(title=_("Podcast and Audiobook Folders (optional)"),
+                                 description=_("If you don't use Audiobookshelf. Inside, each folder is a podcast or an "
+                                               "audiobook. Jellywheel only reads them."))
+        self.habladas = {**{"podcast": "", "libro": ""}, **fuentes.carpetas()}
+        self.filas_habladas = {}
+        for tipo, titulo in (("podcast", _("Podcast Folder")), ("libro", _("Audiobook Folder"))):
+            f = Adw.ActionRow(title=titulo)
+            f.set_subtitle_selectable(True)
+            quitar = Gtk.Button(icon_name="edit-clear-symbolic", valign=Gtk.Align.CENTER, css_classes=["flat"],
+                                tooltip_text=_("Don't Use a Folder"))
+            quitar.connect("clicked", lambda _b, t=tipo: self.poner_hablada(t, ""))
+            elegir = Gtk.Button(label=_("Choose…"), valign=Gtk.Align.CENTER)
+            elegir.connect("clicked", lambda _b, t=tipo, n=titulo: pedir_carpeta(
+                self, lambda ruta: self.poner_hablada(t, ruta), n))
+            f.add_suffix(quitar)
+            f.add_suffix(elegir)
+            self.filas_habladas[tipo] = (f, quitar)
+            self.poner_hablada(tipo, self.habladas[tipo])
+            g.add(f)
         pagina.add(g)
 
         g = Adw.PreferencesGroup(title=_("Language"))
@@ -1686,16 +2258,45 @@ class Preferencias(Adw.Window):
         return (self.local.get_text().strip(), self.remota.get_text().strip(), self.usuario.get_text().strip(),
                 llave)
 
+    def probado(self, f, boton, resultado):
+        f.set_subtitle(resultado)
+        boton.set_sensitive(True)
+        return False
+
     def probar(self, _b):
         local, remota, usuario, llave = self.valores()
         if not (local or remota) or not usuario or not llave:
             self.prueba.set_subtitle(_("The address, the user or the API key is missing"))
             return
         self.prueba.set_subtitle(_("Testing…"))
+        self.boton_probar.set_sensitive(False)         # (uno a la vez)
         cfg = {"urls": [u for u in (local, remota) if u], "user": usuario, "api_key": llave}
 
         def trabajar():
-            GLib.idle_add(self.prueba.set_subtitle, probar_jellyfin(cfg))
+            GLib.idle_add(self.probado, self.prueba, self.boton_probar, probar_jellyfin(cfg))
+        threading.Thread(target=trabajar, daemon=True).start()
+
+    def poner_hablada(self, tipo, ruta):
+        self.habladas[tipo] = ruta
+        f, quitar = self.filas_habladas[tipo]
+        f.set_subtitle(plano(ruta or _("Not chosen")))
+        quitar.set_visible(bool(ruta))
+
+    def valores_abs(self):
+        """(dirección, llave): la que se escribió o, si se dejó vacía, la guardada."""
+        return (self.abs_url.get_text().strip(),
+                self.abs_llave.get_text().strip() or (fuentes.conf_abs() or {}).get("token", ""))
+
+    def probar_abs(self, _b):
+        url, token = self.valores_abs()
+        if not url or not token:
+            self.prueba_abs.set_subtitle(_("The address or the API key is missing"))
+            return
+        self.prueba_abs.set_subtitle(_("Testing…"))
+        self.boton_probar_abs.set_sensitive(False)
+
+        def trabajar():
+            GLib.idle_add(self.probado, self.prueba_abs, self.boton_probar_abs, plano(probar_audiobookshelf(url, token)))
         threading.Thread(target=trabajar, daemon=True).start()
 
     def elegir_carpeta(self, _b):
@@ -1711,6 +2312,11 @@ class Preferencias(Adw.Window):
             self.toasts.add_toast(Adw.Toast(title=_("Jellyfin needs an address, the user and the API key (or leave it "
                                                     "all empty).")))
             return
+        abs_url, abs_token = self.valores_abs()
+        if bool(abs_url) != bool(abs_token) and (abs_url or self.abs_llave.get_text().strip()):
+            self.toasts.add_toast(Adw.Toast(title=_("Audiobookshelf needs an address and the API key (or leave both "
+                                                    "empty).")))
+            return
         if not self.carpeta and not core.settings.load().source:
             self.toasts.add_toast(Adw.Toast(title=_("Choose the music folder: without it nothing can be copied.")))
             return
@@ -1719,12 +2325,18 @@ class Preferencias(Adw.Window):
                 core.settings.set_jellyfin(local, remota, usuario, llave)
             elif any(core.settings.jellyfin_fields()):
                 core.settings.set_jellyfin("", "", "", "")      # (se vació a propósito: se olvida, con su llave)
+            if (abs_url, abs_token) != tuple((fuentes.conf_abs() or {}).get(k, "") for k in ("url", "token")):
+                fuentes.guardar_abs(abs_url, abs_token)         # (sin dirección: se olvida, con su llave)
+            nuevas = {"carpeta_podcasts": self.habladas["podcast"], "carpeta_audiolibros": self.habladas["libro"]}
+            if nuevas != {"carpeta_podcasts": "", "carpeta_audiolibros": "",
+                          **{k: v for k, v in core.preferencias().items() if k in nuevas}}:
+                core.guardar_preferencias(**nuevas)
             if self.carpeta:
                 guardar_carpeta(self.carpeta)
             if self.fila_inicio and self.fila_inicio.get_active() != plataforma.inicio_con_sesion():
                 plataforma.poner_inicio_con_sesion(self.fila_inicio.get_active())
-        except (OSError, ValueError) as e:
-            self.toasts.add_toast(Adw.Toast(title=_("Couldn't save: {error}").format(error=e)))
+        except (OSError, ValueError, fuentes.ErrorFuente) as e:
+            self.toasts.add_toast(Adw.Toast(title=plano(_("Couldn't save: {error}").format(error=e))))
             return
         nuevo = self.idiomas[self.fila_idioma.get_selected()]
         if nuevo != core.idioma():

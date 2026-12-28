@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.0 (2026-12-28)
+
+Podcasts and audiobooks.
+
+### Added
+
+- Podcasts and audiobooks, off until you turn them on. From [Audiobookshelf](https://www.audiobookshelf.org): the newest
+  unfinished episodes of each podcast; what you finish comes off the player and is marked as finished there. Or from a
+  folder on the computer, by hand and without those options. [The guide](docs/guide.md#podcasts-and-audiobooks) has the
+  details, and [what to turn on](docs/guide.md#so-that-what-you-hear-in-prokbox5g-or-rockbox-counts)
+  with ProkBox5g or Rockbox. Files without a picture get the cover of their podcast or book.
+- The chosen Jellyfin video playlists are written to the player too, in a `Video Playlists` folder of their own. No
+  released firmware reads them yet, and the ones that don't aren't affected.
+
+### Fixed
+
+- A song that moved in your library stays on the player until its new file is there, if it can be recognized: by the
+  artist's folder and the file name or, on an iPod, also by its tags. Before, if that file couldn't be converted or you
+  stopped the sync, the song was missing until a later sync. On a player that works as a USB drive without room for both,
+  the old one still goes first, and Jellywheel says so.
+- An `.mp3` or `.flac` file that's really in another format, such as MP2, is converted instead of failing.
+
+### Not tested yet
+
+- Podcasts were tried on one real iPod Video (5G), on Linux, with ProkBox and Apple's firmware. **Not on a real iPod yet:**
+  audiobooks, and a folder as the source.
+
 ## 0.1.0 (2026-12-26)
 
 First public version.

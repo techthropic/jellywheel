@@ -15,7 +15,7 @@ import subprocess
 import threading
 import time
 
-from . import carpetas, core, plataforma, videos
+from . import carpetas, core, fuentes, hablado, plataforma, videos
 from .core import _, ngettext
 from .plataforma import comun
 
@@ -433,6 +433,12 @@ class Sincronizador:
                         n=len(faltan), names=core.nombrar_faltantes(c, faltan)))
             if core.aplicar_seleccion(r, c):
                 log("choice written to the player's settings")
+            try:
+                hablado.anotar_escuchado(r, log)    # (antes de la música: music-sync vacía el registro de Rockbox)
+            except core.OtroReproductor:
+                raise
+            except Exception as e:  # noqa: BLE001 — la música no depende de esto
+                log(f"spoken: couldn't note what was listened to: {e}")
             args = ["sync", pid, "--events"]   # (por id: dos reproductores pueden llamarse igual)
             if self.saliendo:
                 raise RuntimeError(_("Jellywheel is quitting: nothing was changed"))
@@ -514,7 +520,15 @@ class Sincronizador:
                     cv = core.conf_de(core.cargar_conf(estricto=True), pid)
                 except core.ConfDanada:
                     cv = c
-                if videos.activo(cv):
+                if hablado.activo(cv):
+                    if (c.get("confirmada") or {}).get("sin_hablado"):
+                        # (la primera sincronización se confirmó sin haber podido ver qué cambiaría en ellos)
+                        log("spoken: not synced: what would change couldn't be shown in the preview")
+                        avisos.append(_("the podcasts and audiobooks wait for the next sync: they couldn't be read for "
+                                        "the preview"))
+                    else:
+                        avisos += self._hablado(r, cv, log)
+                if videos.activo(cv) and not self.saliendo and pid not in self.detenidos:
                     avisos += self._videos(r, cv, log)
             if not errores:
                 with contextlib.suppress(OSError):
@@ -537,6 +551,42 @@ class Sincronizador:
             self.procesos.pop(pid, None)
             detener(proc, log)
         self.ui.en_principal(self._terminar, r, resumen, errores, expulsado, avisos)
+
+    def _hablado(self, r, c, log):
+        """Los podcasts y audiolibros, después de la música y antes de los videos (hablado.py). Como en los videos, un
+        fallo aquí no hace fallida la sincronización: se avisa. Devuelve los avisos."""
+        pid = r["id"]
+        self._avance(pid, fase="hablado", hecho=0, total=0, archivo="")
+
+        def avance(n, total, titulo, fr):
+            self._avance(pid, fase="hablado", hecho=n, total=total, archivo=f"{titulo} {core.porcentaje(fr)}")
+        try:
+            _plan, hecho = hablado.sincronizar(r, c, avance=avance, log=log,
+                                               detener=lambda: self.saliendo or pid in self.detenidos)
+        except core.OtroReproductor:
+            raise
+        except Exception as e:  # noqa: BLE001
+            log(f"spoken: not synced: {e}")
+            detener = lambda: self.saliendo or pid in self.detenidos  # noqa: E731
+            return [_("the podcasts and audiobooks weren't synced: {error}").format(error=e) +
+                    pista_faltantes(c, e, detener)]
+        avisos = []
+        if hecho["copiados"] or hecho["quitados"]:
+            avisos.append(texto_hablado(hecho["copiados"], hecho["quitados"]))
+        if hecho["terminados"]:
+            n = cuantos(hecho["terminados"])
+            avisos.append(ngettext("{n} marked as finished in Audiobookshelf", "{n} marked as finished in Audiobookshelf",
+                                   n).format(n=n))
+        if hecho["fallidos"]:
+            n = len(hecho["fallidos"])
+            avisos.append(ngettext("{n} episode or audiobook file couldn't be copied (details in the log)",
+                                   "{n} episodes or audiobook files couldn't be copied (details in the log)",
+                                   n).format(n=n))
+        if hecho["no_caben"]:
+            n = cuantos(hecho["no_caben"])
+            avisos.append(ngettext("{n} episode or audiobook file doesn't fit",
+                                   "{n} episodes or audiobook files don't fit", n).format(n=n))
+        return avisos
 
     def _videos(self, r, c, log):
         """Los videoclips, después de la música (videos.py). Un fallo aquí no hace fallida la sincronización: la música
@@ -631,7 +681,7 @@ class Sincronizador:
             elif expulsado is False:
                 partes.append(_("couldn't eject it: do it from the menu"))
             texto = ", ".join(partes) or _("done")
-            self.ui.avisar(_("{player} synced").format(player=nombre), texto[:1].upper() + texto[1:] + ".", r=r)
+            self.ui.avisar(_("{player} synced").format(player=nombre), con_punto(texto[:1].upper() + texto[1:]), r=r)
         core.registrar(f"{nombre}: ── done in {dur:.0f} s ──")
         self.refrescar()
         return False
@@ -679,7 +729,9 @@ class Sincronizador:
                             carpetas.revisar(c)
                         core.aplicar_seleccion(r, c)
                 args = ["preview", r["id"], "--details"] if que == "preview" else ["ipod-check", r["id"]]
-                _codigo, salida = core.correr(*args)
+                codigo, salida = core.correr(*args)
+                if que == "preview" and not codigo:
+                    salida += vista_hablado(r, c)[0]
             except Exception as e:  # noqa: BLE001
                 salida = str(e)
             if que == "preview":
@@ -706,7 +758,7 @@ def eleccion(pid):
     """Lo que el usuario eligió para un reproductor (sin lo que Jellywheel anota solo: medidas, nombres…)."""
     c = core.conf_de(core.cargar_conf(), pid)
     return json.dumps({k: c.get(k) for k in ("modo", "listas", "favoritos", "carpetas", "listas_m3u", "videos",
-                                             "video_listas", "video_favoritos")},
+                                             "video_listas", "video_favoritos", *hablado.POR_DEFECTO)},
                       sort_keys=True, default=str)
 
 
@@ -727,7 +779,7 @@ def detectar_nuevos(vistos, ausente_desde, ahora, t, conocidos=()):
 
 FASES = {"preparando": _("preparing…"), "scanning": _("checking the library…"), "syncing": _("copying…"),
          "finishing": _("saving the database…"), "stopping": _("stopping…"), "stopped": _("stopped"),
-         "finished": _("finished"), "videos": _("converting and copying videos…")}
+         "finished": _("finished"), "hablado": _("copying podcasts and audiobooks…"), "videos": _("converting and copying videos…")}
 
 
 def barra(fraccion, ancho=12):
@@ -825,6 +877,74 @@ def texto_ocupacion(conf, r):
         return " · " + _("selection ≈ {percent}").format(percent=core.porcentaje(sel["necesita"] / sel["disponible"]))
     esp = core.espacio(r)
     return " · " + _("{size} free").format(size=core.tamano_legible(esp[1])) if esp else ""
+
+
+def con_punto(texto):
+    """El texto terminado en punto, sin agregarlo a uno que ya termina en «?», «…» o punto."""
+    texto = texto.rstrip()
+    return texto if texto.endswith((".", "!", "?", "…")) else texto + "."
+
+
+def texto_hablado(copiados, quitados):
+    """«podcasts y audiolibros: 1 copiado, 2 quitados»; solo lo que haya."""
+    partes = []
+    if copiados:
+        # TRANSLATORS: podcast episodes and audiobook files, after "podcasts and audiobooks: "
+        partes.append(ngettext("{n} copied", "{n} copied", copiados).format(n=copiados))
+    if quitados:
+        # TRANSLATORS: podcast episodes and audiobook files, after "podcasts and audiobooks: "
+        partes.append(ngettext("{n} taken off", "{n} taken off", quitados).format(n=quitados))
+    return _("podcasts and audiobooks: {what}").format(what=", ".join(partes))
+
+
+def pista_faltantes(c, error, detener=None):
+    """Qué hacer cuando lo hablado no se sincronizó porque falta un programa elegido; "" si fue por otra cosa. Eso lo dice
+    solo el texto del error, así que se mira otra vez en la fuente."""
+    if not isinstance(error, hablado.ErrorHablado):
+        return ""
+    conf = hablado.conf_hablado(c)
+    fuente = conf["hablado_fuente"]
+    tipos = tuple(t for t, clave in (("podcast", "podcasts_"), ("libro", "libros_")) if conf[clave + fuente])
+    try:
+        falta = tipos and hablado.faltantes(c, fuentes.leer(fuente, tipos, detener or (lambda: False)))
+    except Exception:  # noqa: BLE001 — sin poder mirar, queda el error solo
+        return ""
+    return ". " + _("In Jellywheel's window, press Remove next to what's missing") if falta else ""
+
+
+def cuantos(x):
+    """Un número, o cuántos hay en una lista."""
+    return x if isinstance(x, int) else len(x)
+
+
+def _titulo_hablado(programa, titulo):
+    """«Programa: episodio», o solo el título si es lo mismo (un libro de un archivo)."""
+    return f"{programa}: {titulo}" if programa and programa != titulo else titulo or programa or "?"
+
+
+def vista_hablado(r, c):
+    """(texto, ok): lo que cambiaría en los podcasts y audiolibros, con sus títulos, para agregarlo a la vista previa de
+    music-sync. "" si están apagados o no hay nada que decir; ok False si no se pudo saber (lo dice el texto)."""
+    if not hablado.activo(c):
+        return "", True
+    titulo = "\n\n" + _("Podcasts and audiobooks") + "\n"
+    try:
+        plan, _hecho = hablado.sincronizar(r, c, solo_plan=True)
+    except Exception as e:  # noqa: BLE001 — sin la fuente no se cambia nada de esto; la vista previa de la música sirve igual
+        core.registrar(f"{r['nombre']}: spoken: no preview: {e}")
+        return titulo + "  " + _("Can't tell what would change: {error}").format(error=e) + pista_faltantes(c, e) + "\n", False
+    if not any(plan[k] for k in ("agregar", "reemplazar", "quitar", "no_caben", "iguales")):
+        return "", True
+    lineas = ["  " + hablado.texto_plan(plan)]
+    for etiqueta, piezas in ((_("To copy:"), plan["agregar"]), (_("To update:"), plan["reemplazar"]),
+                             (_("Doesn't fit:"), plan["no_caben"])):
+        if piezas:
+            lineas += ["", "  " + etiqueta] + [
+                "    + " + _titulo_hablado(p.get("programa_titulo"), p.get("titulo")) for p in piezas]
+    if plan["quitar"]:
+        lineas += ["", "  " + _("To remove from the player:")] + [
+            "    - " + _titulo_hablado(e.get("programa"), e.get("titulo")) for _i, e in plan["quitar"]]
+    return titulo + "\n".join(lineas) + "\n", True
 
 
 def describir_seleccion(c, listas=None):

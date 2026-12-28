@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Template: install.sh fills in Jellywheel's folder and installs it as a systemd user service.
 [Unit]
-Description=Jellywheel: syncs music players from Jellyfin when they are plugged in
+Description=Jellywheel: syncs music players when they are plugged in
 After=graphical-session.target
 PartOf=graphical-session.target
 StartLimitIntervalSec=300

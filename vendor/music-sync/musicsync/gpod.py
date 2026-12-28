@@ -28,7 +28,7 @@ FIVE_STARS = 100   # iTunesDB ratings go 0-100 in steps of 20
 
 # What Apple's firmware shows as each file's kind
 FILETYPES = {"mp3": "MPEG audio file", "aac": "AAC audio file", "alac": "Apple Lossless audio file",
-             "m4v": "MPEG-4 video file"}
+             "m4v": "MPEG-4 video file", "m4b": "AAC audio book file"}
 VIDEO_MEDIATYPES = 0x02 | 0x20 | 0x40   # movie, music video, TV show
 
 
@@ -286,6 +286,7 @@ class IpodTrack:
 
     podcast_feed = property(lambda self: self._get("podcastrss"))
     is_podcast = property(lambda self: bool(self.t.mediatype & 0x04))
+    is_audiobook = property(lambda self: bool(self.t.mediatype & 0x08))
     is_video = property(lambda self: bool(self.t.mediatype & VIDEO_MEDIATYPES))
     marked_played = property(lambda self: self.t.mark_unplayed == 1)   # (the unplayed dot is gone)
     artist = property(lambda self: self._get("artist"))
@@ -791,6 +792,30 @@ class LibgpodDB:
             g.itdb_playlist_set_podcasts(pl)
             g.itdb_playlist_add(self.db, pl, -1)
         g.itdb_playlist_add_track(pl, tr.ptr, -1)
+
+    def add_audiobook(self, path, meta):
+        """A file of an audiobook (.mp3, .m4a or .m4b), in Apple's Music >
+        Audiobooks menu. Unlike an episode it's in the main library playlist,
+        where the firmware looks for books: the media type is what keeps it
+        out of Songs, Artists and Albums, and of the smart playlists. It
+        resumes where it was left and is left out when shuffling. The files of
+        a book share their album, and sort by their track number. As with
+        add_video, a sync never removes it: whoever added it does."""
+        tr = self.add(path, meta)
+        t = tr.t
+        t.mediatype = 0x08   # audiobook
+        t.skip_when_shuffling = 1
+        t.remember_playback_position = 1
+        t.mark_unplayed = 2  # (not played: libgpod's own default, 1, is "played")
+        if path.lower().endswith(".m4b"):
+            # (these two follow the file type: libgpod sets them for a book when it's
+            # added, but add() gives it the type of a song)
+            tr._set("filetype", FILETYPES["m4b"])
+            t.unk126, t.unk144 = 0x01, 0x29
+        if t.tracks > 1 and t.track_nr:
+            # (a menu that lists the files by title shows them in order too)
+            tr._set("sort_title", f"{tr.album} {t.track_nr:0{len(str(t.tracks))}d}")
+        return tr
 
     def add_video(self, path, meta):
         """A music video (an .m4v the iPod can play: H.264 Baseline up to

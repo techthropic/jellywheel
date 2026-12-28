@@ -351,6 +351,7 @@ def trim(p):
     if not left:
         return
     keep = {id(job) for album in room.albums[:n] for job in album}
+    p.left_jobs = [job for job in p.todo if id(job) not in keep]
     p.todo = [job for job in p.todo if id(job) in keep]
     p.left_for_room = room.tracks(left)
     p.stats["albums"] = max(p.stats["albums"] - len(left), 0)

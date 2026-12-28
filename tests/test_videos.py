@@ -33,9 +33,9 @@ def datos(listas=(), favoritos=None, bibs=None):
 
 class Titulos(unittest.TestCase):
     def test_videoclip_usa_solo_el_primer_artista(self):
-        v = videos.video(item("a", "Cuando nadie ve", artistas=["Morat", "MoratVEVO"]))
-        self.assertEqual(v["titulo"], "Morat – Cuando nadie ve")
-        self.assertEqual(v["artista"], "Morat")
+        v = videos.video(item("a", "Marea alta", artistas=["Faro Sur", "FaroSurVEVO"]))
+        self.assertEqual(v["titulo"], "Faro Sur – Marea alta")
+        self.assertEqual(v["artista"], "Faro Sur")
 
     def test_otro_video_usa_el_nombre(self):
         v = videos.video(item("b", "Adele - Rolling in the Deep", tipo="Movie", artistas=["Adele"]))
@@ -114,14 +114,14 @@ class ListasDeMusica(unittest.TestCase):
 class RutaLocal(unittest.TestCase):
     def test_encuentra_el_final_de_la_ruta_del_servidor(self):
         raiz = tempfile.mkdtemp(dir=TMP)
-        os.makedirs(os.path.join(raiz, "videoclips", "Morat"))
-        archivo = os.path.join(raiz, "videoclips", "Morat", "x.mkv")
+        os.makedirs(os.path.join(raiz, "videoclips", "Faro Sur"))
+        archivo = os.path.join(raiz, "videoclips", "Faro Sur", "x.mkv")
         open(archivo, "w").close()
-        self.assertEqual(videos.ruta_local("/media/entretenimiento/videoclips/Morat/x.mkv", [raiz]), archivo)
+        self.assertEqual(videos.ruta_local("/media/videoclips/Faro Sur/x.mkv", [raiz]), archivo)
         self.assertIsNone(videos.ruta_local("/media/otra/y.mkv", [raiz]))
 
 
-class Reproductor(unittest.TestCase):
+class ConReproductor(unittest.TestCase):
     """Un reproductor de mentira (carpeta temporal) con espacio de sobra salvo que la prueba diga otra cosa."""
 
     def setUp(self):
@@ -152,6 +152,8 @@ class Reproductor(unittest.TestCase):
             f.write(b"m4v " + v["id"].encode() * 100)
         return ruta
 
+
+class Reproductor(ConReproductor):
     def test_la_primera_vez_no_borra_nada(self):
         ajeno = self.poner(f"{videos.CARPETA}/Mío.m4v")
         p = videos.planear(self.r, {}, {})
@@ -160,13 +162,13 @@ class Reproductor(unittest.TestCase):
         self.assertTrue(os.path.exists(ajeno))
 
     def test_copia_y_anota(self):
-        v = videos.video(item("a", "Cuando nadie ve", artistas=["Morat"]))
+        v = videos.video(item("a", "Marea alta", artistas=["Faro Sur"]))
         self.convertido(v)
         p = videos.planear(self.r, {"a": v}, {})
         self.assertEqual([x["id"] for x in p["agregar"]], ["a"])
         hecho = videos.aplicar(self.r, p, {})
         self.assertEqual(hecho["copiados"], 1)
-        rel = f"{videos.CARPETA}/Morat – Cuando nadie ve.m4v"
+        rel = f"{videos.CARPETA}/Faro Sur – Marea alta.m4v"
         self.assertTrue(os.path.isfile(os.path.join(self.montaje, rel)))
         m = videos.leer_manifiesto(self.montaje)
         self.assertEqual(m["a"]["ruta"], rel)
@@ -177,14 +179,14 @@ class Reproductor(unittest.TestCase):
         self.assertEqual((p2["agregar"], p2["reemplazar"], p2["iguales"]), ([], [], ["a"]))
 
     def test_no_pisa_un_archivo_ajeno_con_el_mismo_nombre(self):
-        ajeno = self.poner(f"{videos.CARPETA}/Morat – Cuando nadie ve.m4v", b"del usuario")
-        v = videos.video(item("a", "Cuando nadie ve", artistas=["Morat"]))
+        ajeno = self.poner(f"{videos.CARPETA}/Faro Sur – Marea alta.m4v", b"del usuario")
+        v = videos.video(item("a", "Marea alta", artistas=["Faro Sur"]))
         self.convertido(v)
         videos.aplicar(self.r, videos.planear(self.r, {"a": v}, {}), {})
         with open(ajeno, "rb") as f:
             self.assertEqual(f.read(), b"del usuario")
         self.assertEqual(videos.leer_manifiesto(self.montaje)["a"]["ruta"],
-                         f"{videos.CARPETA}/Morat – Cuando nadie ve (2).m4v")
+                         f"{videos.CARPETA}/Faro Sur – Marea alta (2).m4v")
 
     def test_quita_solo_lo_suyo(self):
         v = videos.video(item("a", "A", artistas=["X"]))
@@ -261,6 +263,133 @@ class Reproductor(unittest.TestCase):
         self.assertTrue(os.path.exists(ajeno))
 
 
+class ListasDeVideo(ConReproductor):
+    """The chosen video playlists as .m3u8 files in a folder of their own, next to the videos."""
+
+    def setUp(self):
+        super().setUp()
+        self.v = {i: videos.video(item(i, n, artistas=["X"], seg=61)) for i, n in
+                  (("a", "Uno"), ("b", "Dos\nlíneas"), ("c", "Tres"))}
+        for v in self.v.values():
+            self.convertido(v)
+        self.c = {"videos": True, "video_listas": ["l1", "l2"]}
+
+    def sincronizar(self, listas, c=None):
+        d = datos([{"id": i, "nombre": n, "videos": [self.v[x] for x in xs]} for i, n, xs in listas])
+        with mock.patch.object(videos, "_conexion", return_value=({}, "u")), \
+             mock.patch.object(videos, "datos_jellyfin", return_value=d), \
+             mock.patch.object(core.system, "flush_to_disk"):
+            return videos.sincronizar(self.r, c or self.c)[1]
+
+    def leer(self, nombre):
+        with open(os.path.join(self.montaje, videos.CARPETA_LISTAS, nombre), encoding="utf-8") as f:
+            return f.read().splitlines()
+
+    def listas(self):
+        carpeta = os.path.join(self.montaje, videos.CARPETA_LISTAS)
+        return sorted(os.listdir(carpeta)) if os.path.isdir(carpeta) else []
+
+    def test_en_el_orden_de_jellyfin_y_con_repetidos(self):
+        hecho = self.sincronizar([("l1", "Clips: lo/nuevo", "bab"), ("l2", "Otra", "c")])
+        self.assertEqual(hecho["fallidos"], [])
+        self.assertEqual(self.listas(), ["Clips - lo-nuevo.m3u8", "Otra.m3u8"])
+        m = videos.leer_manifiesto(self.montaje)
+        self.assertEqual(self.leer("Clips - lo-nuevo.m3u8"),
+                         ["#EXTM3U", "#EXTINF:61,X – Dos líneas", "/" + m["b"]["ruta"], "#EXTINF:61,X – Uno",
+                          "/" + m["a"]["ruta"], "#EXTINF:61,X – Dos líneas", "/" + m["b"]["ruta"]])
+        self.assertFalse(os.path.exists(os.path.join(self.montaje, "Playlists")))
+
+    def test_sin_cambios_no_escribe(self):
+        self.sincronizar([("l1", "A", "ab"), ("l2", "B", "c")])
+        with mock.patch.object(videos, "_escribir") as e, mock.patch.object(videos, "_guardar_json") as g:
+            self.sincronizar([("l1", "A", "ab"), ("l2", "B", "c")])
+        e.assert_not_called()
+        g.assert_not_called()
+
+    def test_una_lista_ajena_no_se_toca(self):
+        ajena = self.poner(f"{videos.CARPETA_LISTAS}/A.m3u8", b"mia")
+        self.sincronizar([("l1", "A", "a"), ("l2", "B", "c")])
+        self.assertEqual(self.listas(), ["A (2).m3u8", "A.m3u8", "B.m3u8"])
+        self.sincronizar([("l1", "A", "ab"), ("l2", "B", "c")])
+        self.assertEqual(len(self.leer("A (2).m3u8")), 5)
+        self.sincronizar([("l1", "A", "a"), ("l2", "B", "c")], {**self.c, "video_listas": [], "video_favoritos": True})
+        self.assertEqual(self.listas(), ["A.m3u8"])
+        with open(ajena, "rb") as f:
+            self.assertEqual(f.read(), b"mia")
+
+    def test_quitar_renombrar_e_intercambiar(self):
+        self.sincronizar([("l1", "A", "a"), ("l2", "B", "c")])
+        self.sincronizar([("l1", "B", "a"), ("l2", "A", "c")])
+        self.assertEqual(self.listas(), ["A.m3u8", "B.m3u8"])
+        self.assertIn("X – Tres", self.leer("A.m3u8")[1])
+        self.sincronizar([("l1", "Nuevo", "a"), ("l2", "A", "c")], {**self.c, "video_listas": ["l1"]})
+        self.assertEqual(self.listas(), ["Nuevo.m3u8"])
+        self.sincronizar([("l1", "Nuevo", ""), ("l2", "A", "c")], {**self.c, "video_listas": ["l1"]})
+        self.assertFalse(os.path.exists(os.path.join(self.montaje, videos.CARPETA_LISTAS)))
+
+    def test_dos_con_el_mismo_nombre(self):
+        self.sincronizar([("l1", "A", "a"), ("l2", "a", "c")])
+        self.assertEqual(self.listas(), ["A.m3u8", "a (2).m3u8"])
+        self.sincronizar([("l1", "A", "a"), ("l2", "a", "c")])
+        self.assertEqual(self.listas(), ["A.m3u8", "a (2).m3u8"])
+
+    def test_solo_lo_que_esta_en_el_reproductor(self):
+        os.remove(videos.ruta_cache(self.v["b"]))
+        with mock.patch.object(videos, "convertir", side_effect=lambda v, *_a, **_k: self._convertir(v)):
+            hecho = self.sincronizar([("l1", "A", "ab"), ("l2", "B", "b")])
+        self.assertEqual(len(hecho["fallidos"]), 1)
+        self.assertEqual(self.listas(), ["A.m3u8"])
+        self.assertEqual(len(self.leer("A.m3u8")), 3)
+
+    def _convertir(self, v):
+        if v["id"] == "b":
+            raise videos.ErrorVideo("no")
+        return videos.ruta_cache(v)
+
+    def test_un_manifiesto_que_apunta_afuera_no_borra(self):
+        otra = self.poner("Playlists/Mia.m3u8")
+        afuera = self.poner(f"{videos.CARPETA_LISTAS}/x.txt")
+        videos._guardar_json(self.montaje, videos.MANIFIESTO_LISTAS, {"version": 1, "listas": {
+            i: {"ruta": rel, "huellas": [videos._huella(b"x" * 5000)]} for i, rel in (
+                ("z", "Playlists/Mia.m3u8"), ("y", f"{videos.CARPETA_LISTAS}/../Playlists/Mia.m3u8"),
+                ("x", f"{videos.CARPETA_LISTAS}/x.txt"))}})
+        self.sincronizar([("l1", "A", "a"), ("l2", "B", "c")])
+        self.assertTrue(os.path.exists(otra) and os.path.exists(afuera))
+
+    def test_una_lista_cambiada_a_mano_ya_no_es_de_jellywheel(self):
+        dos = [("l1", "A", "a"), ("l2", "B", "c")]
+        self.sincronizar(dos)
+        for n in ("A", "B"):
+            self.poner(f"{videos.CARPETA_LISTAS}/{n}.m3u8", b"a mano")
+        self.sincronizar([("l1", "A", "ab"), ("l2", "B", "c")], {**self.c, "video_listas": ["l1"]})
+        self.assertEqual(self.listas(), ["A (2).m3u8", "A.m3u8", "B.m3u8"])
+        self.assertEqual((self.leer("A.m3u8"), self.leer("B.m3u8")), (["a mano"], ["a mano"]))
+        self.assertEqual(len(self.leer("A (2).m3u8")), 5)
+
+    def test_un_corte_al_escribir_no_la_deja_huerfana(self):
+        self.sincronizar([("l1", "A", "a"), ("l2", "B", "c")])
+        real = videos._escribir
+
+        def cortar(ruta, contenido):
+            if ruta.endswith(".m3u8"):
+                self.poner(f"{videos.CARPETA_LISTAS}/.tmp-x{videos.RESTO}")
+                raise OSError("sin corriente")
+            real(ruta, contenido)
+        with mock.patch.object(videos, "_escribir", side_effect=cortar):
+            self.assertEqual(len(self.sincronizar([("l1", "A", "ab"), ("l2", "B", "c")])["fallidos"]), 1)
+        self.assertEqual(len(self.leer("A.m3u8")), 3)                     # (sigue la de antes, completa)
+        self.sincronizar([("l1", "A", "ab"), ("l2", "B", "c")])
+        self.assertEqual(self.listas(), ["A.m3u8", "B.m3u8"])             # (sin repetir ni restos)
+        self.assertEqual(len(self.leer("A.m3u8")), 5)
+
+    def test_si_la_lista_falla_los_videos_quedan(self):
+        self.poner(".jellywheel/video-playlists.json", b"{roto")
+        hecho = self.sincronizar([("l1", "A", "a"), ("l2", "B", "c")])
+        self.assertEqual((hecho["copiados"], len(hecho["fallidos"])), (2, 1))
+        self.assertEqual(self.listas(), [])
+
+
+
 @unittest.skipUnless(HAY_FFMPEG and HAY_MUSIC_SYNC, "needs ffmpeg and music-sync")
 class ModoApple(unittest.TestCase):
     """Videos también en el firmware de Apple: un iPod de mentira con la base que crea libgpod."""
@@ -287,7 +416,7 @@ class ModoApple(unittest.TestCase):
                         mock.patch.object(core.system, "space", return_value=(30e9, 1e9, 29e9))]
         for p in self.parches:
             p.start()
-        self.v = videos.video(item("a", "Cuando nadie ve", artistas=["Morat"]))
+        self.v = videos.video(item("a", "Marea alta", artistas=["Faro Sur"]))
         os.makedirs(self.cache, exist_ok=True)
         shutil.copy(self.clip, videos.ruta_cache(self.v))
 
@@ -324,8 +453,21 @@ class ModoApple(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.montaje, videos.CARPETA)))
         pistas = self.pistas()
         self.assertEqual(pistas[e["ruta"]][0], True)
-        self.assertEqual(pistas[e["ruta"]][2], "Morat")
+        self.assertEqual(pistas[e["ruta"]][2], "Faro Sur")
         self.assertEqual(len(os.listdir(os.path.join(self.cache, "itunesdb", "rep-apple"))), 1)   # (respaldo)
+
+    def test_la_lista_sigue_al_video_al_cambiar_de_modo(self):
+        d = datos([{"id": "l1", "nombre": "A", "videos": [self.v]}])
+        lista = os.path.join(self.montaje, videos.CARPETA_LISTAS, "A.m3u8")
+        for apple in (True, False):
+            with mock.patch.object(videos, "_conexion", return_value=({}, "u")), \
+                 mock.patch.object(videos, "datos_jellyfin", return_value=d):
+                _p, hecho = videos.sincronizar(self.r, {"videos": True, "video_listas": ["l1"], "video_apple": apple})
+            self.assertEqual(hecho["fallidos"], [])
+            rel = videos.leer_manifiesto(self.montaje)["a"]["ruta"]
+            self.assertEqual(rel.startswith("iPod_Control/Music/F"), apple)
+            with open(lista, encoding="utf-8") as f:
+                self.assertEqual(f.read().splitlines()[2], "/" + rel)
 
     def test_cambiar_de_modo_mueve_el_video(self):
         self.sincronizar({"a": self.v}, apple=False)

@@ -57,6 +57,14 @@ def audio_info(path):
     return s.get("codec_name") or "", rate
 
 
+def really(action, path):
+    """What to do with a file that can't be copied as its extension says: if
+    another kind of sound is inside, convert it."""
+    kind = {"mp3-copy": "mp3", "flac-copy": "flac"}.get(action)
+    codec = audio_info(path)[0] if kind else ""
+    return f"{kind}-enc" if codec and codec != kind else action
+
+
 def audio_length(path):
     """(seconds, sample rate, bits per sample) of a file's first audio
     stream, 0 for what ffprobe doesn't say; None if it can't tell the length."""

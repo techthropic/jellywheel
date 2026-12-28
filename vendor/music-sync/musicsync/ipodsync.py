@@ -23,8 +23,8 @@ import random
 import shutil
 import string
 
-from . import (backups, engine, genres, gpod, ipodcheck, jellyfin as jf, media, mp3info, paths, plays, podcasts, room,
-               runner, skiplist, suggest, system)
+from . import (backups, engine, genres, gpod, ipodcheck, jellyfin as jf, media, mp3info, paths, plays, podcasts,
+               replaced, room, runner, skiplist, suggest, system)
 from .context import C, HANGUP, STOP
 from .gpod import FIVE_STARS, ITUNESDB, SPL, GpodError, IpodDB
 from .library import same_time
@@ -482,12 +482,7 @@ def apply(p):
             p.notes.append(("warn", f"couldn't remove {card}: {e}"))
         p.owned.discard(card)
     for rel in p.removed_tracks:
-        entry = state["tracks"].get(rel, {})
-        tr = db.get(entry.get("path", ""))
-        if tr:
-            db.remove(tr)
-        if entry.get("path"):
-            p.remove_files.append(entry["path"])
+        # (out of the database only in finish, once it's known what was written: see replaced.py)
         p.commit["removed"].append(rel)
         p.removed += 1
     if p.jf is not None:
@@ -564,6 +559,7 @@ def finish(p):
                                 "They're written again at the next sync."))
         if engine.player_gone():
             raise engine.PlayerGone()
+    standing_in = take_out(p)
     if p.redo_art:
         redo_art(p, db)
     elif p.redo_art is not None and not (STOP.is_set() or HANGUP.is_set()):
@@ -594,7 +590,7 @@ def finish(p):
     jf_lists = p.jf_lists is not None or not prof.playlists   # (otherwise Jellyfin's are left as they are)
     files = prof.scope == "folders"        # (the lists are the chosen playlist files)
     if p.jf_lists is not None and (prof.playlists or files):
-        lookup = {rel: rel for rel in on_ipod}
+        lookup = {rel: rel for rel in on_ipod} | standing_in
         taken = {jf.FAVOURITES_NAME.lower(), NEW_LYRICS.lower()} | {name.lower() for name, _r, _l in smart}
         if files and not prof.favourites:
             taken.discard(jf.FAVOURITES_NAME.lower())
@@ -664,6 +660,31 @@ def finish(p):
     engine.save_manifest(p.owned)
 
     plays.send_to_jellyfin(p, lambda: save_state(state))
+
+
+def take_out(p):
+    """Take the tracks that leave out of the database (their files go once
+    it's saved), but for those whose new version couldn't be written. Returns
+    {library path of the new version: the one of the old, which stays}."""
+    db, tracks, pend = p.ipod, p.state["tracks"], p.commit
+    leaving, waiting = {}, replaced.unwritten(p) if pend["removed"] else []
+    for rel in pend["removed"] if waiting else ():
+        tr = db.get(tracks.get(rel, {}).get("path", ""))
+        if tr and os.path.exists(engine.full(tr.path)):
+            leaving[rel] = (replaced.path_key(rel), replaced.key(tr.artist, tr.title))
+    kept = replaced.stand_ins(waiting, leaving)
+    stay = set(kept.values())
+    for rel in pend["removed"]:
+        path = tracks.get(rel, {}).get("path")
+        if rel in stay or not path:
+            continue
+        tr = db.get(path)
+        if tr:
+            db.remove(tr)
+        p.remove_files.append(path)
+    pend["removed"] = [rel for rel in pend["removed"] if rel not in stay]
+    replaced.note(p, stay)
+    return kept
 
 
 def redo_art(p, db):

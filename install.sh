@@ -64,7 +64,7 @@ PY
   actualizar_cache_iconos
   systemctl --user daemon-reload 2>/dev/null || true
   echo "Removed. Left in place (delete them by hand if you want):"
-  echo "  Jellywheel's settings:  $CONFIG/jellywheel/"
+  echo "  Jellywheel's settings, with your Audiobookshelf API key if you added it: $CONFIG/jellywheel/"
   echo "  Jellywheel's log:       $ESTADO/"
   echo "  music-sync's settings, with your Jellyfin API key: $CONFIG/music-sync/"
   echo "  backups of your iPods' databases: $DATOS/music-sync/ipod-backups/"
@@ -213,7 +213,7 @@ esperar_sincronizacion
 systemctl --user restart jellywheel.service
 sleep 2
 if systemctl --user is-active --quiet jellywheel.service; then
-  echo "Jellywheel is running. Open «Jellywheel» from the applications menu to set up Jellyfin and choose playlists."
+  echo "Jellywheel is running. Open «Jellywheel» from the applications menu to choose what goes on your player."
 else
   falla "the service didn't start: journalctl --user -u jellywheel.service"
 fi

@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Jellywheel
-Comment=Choose which Jellyfin playlists go on each iPod or music player
-Comment[es]=Elige qué listas de Jellyfin van a cada iPod o reproductor
+Comment=Put your music, podcasts and audiobooks on an iPod or music player
+Comment[es]=Pon tu música, podcasts y audiolibros en un iPod o reproductor
 Exec=env "PYTHONPATH=@JELLYWHEEL_DIR@" python3 -m jellywheel.window
 Icon=@APP_ID@
 Categories=AudioVideo;Audio;
-Keywords=iPod;Jellyfin;Rockbox;music;sync;
+Keywords=iPod;Jellyfin;Rockbox;music;podcast;audiobook;sync;
