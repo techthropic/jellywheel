@@ -38,13 +38,16 @@ workflows:
           retry hdiutil attach dist/*.dmg
           cp -R /Volumes/Jellywheel/Jellywheel.app /tmp/
           retry hdiutil detach /Volumes/Jellywheel
-          perl -e 'alarm shift; exec @ARGV' 600 python3 packaging/smoke.py /tmp/Jellywheel.app/Contents/MacOS/Jellywheel
+          perl -e 'alarm shift; exec @ARGV' 600 python3 packaging/smoke.py /tmp/Jellywheel.app/Contents/MacOS/Jellywheel pictures
           touch build/ok-program
       - name: Tests
         ignore_failure: true
         script: |
           set -euo pipefail
           . .venv/bin/activate
+          # (this machine has no graphics card: OpenGL is emulated, and any GTK window takes 20 s to appear. Drawn without
+          # it, 1 s)
+          export GSK_RENDERER=cairo
           perl -e 'alarm shift; exec @ARGV' 1200 python3 tests/all.py
           touch build/ok-tests
       - name: The iPod tests again, on a FAT32 disk
@@ -72,3 +75,4 @@ workflows:
     artifacts:
       - dist/*.dmg
       - dist/*.dmg.sha256
+      - pictures/**/*

@@ -64,7 +64,7 @@ jobs:
           $setup = Get-ChildItem dist\Jellywheel-Setup-*.exe | Select-Object -First 1
           Start-Process $setup.FullName -ArgumentList "/S" -Wait
           $app = "$env:LOCALAPPDATA\Programs\Jellywheel"
-          python packaging\smoke.py "$app\Jellywheel.exe"
+          python packaging\smoke.py "$app\Jellywheel.exe" pictures
           if ($LASTEXITCODE) { exit 1 }
           Start-Process "$app\Uninstall.exe" -ArgumentList "/S _?=$app" -Wait
           if (Test-Path "$app\Jellywheel.exe") { throw "the program is still there" }
@@ -72,6 +72,12 @@ jobs:
         with:
           name: windows
           path: dist/Jellywheel-Setup-*
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-windows
+          path: pictures
+          if-no-files-found: ignore
 
   # macOS is built and tested on Codemagic, by hand: codemagic.yaml (GitHub's free Macs were hardly ever available)
 

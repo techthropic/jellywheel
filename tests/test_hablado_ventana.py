@@ -4,6 +4,7 @@
 failed sync), what the preview says, the space they take, the report for a bug, and their section in the window. Where
 they come from and what goes on the player (fuentes.py, hablado.py) are stand-ins here: they have their own tests."""
 import contextlib
+import faulthandler
 import json
 import os
 import tempfile
@@ -366,7 +367,9 @@ class Seccion(unittest.TestCase):
         fin = time.monotonic() + t
         while not cond():
             self.assertLess(time.monotonic(), fin)
+            faulthandler.dump_traceback_later(5)      # (si una sola vuelta se queda detenida, dice dónde)
             GLib.MainContext.default().iteration(False)
+            faulthandler.cancel_dump_traceback_later()
             time.sleep(0.002)
         for _i in range(20):
             GLib.MainContext.default().iteration(False)

@@ -232,6 +232,12 @@ This restores the list of songs, not the songs. Then sync again.
 It happens if you press play right after a sync took off the episode that was playing: ProkBox5g still remembers it, but the
 file is no longer there. Restart the iPod (hold Menu and the center button until the screen goes dark).
 
+### On a Mac, the window takes a long time to appear
+
+It was seen on a Mac without a graphics card, a virtual machine: 20 seconds. Quit Jellywheel and open it from Terminal, drawing
+without the card: `GSK_RENDERER=cairo /Applications/Jellywheel.app/Contents/MacOS/Jellywheel`. If it's a normal Mac, please
+[tell us](https://github.com/techthropic/jellywheel/issues/new/choose).
+
 ### Reporting a problem
 
 Open a [report](https://github.com/techthropic/jellywheel/issues/new/choose) and add the log (**Log**, in the window's

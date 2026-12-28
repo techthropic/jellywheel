@@ -8,6 +8,7 @@
     jellywheel quit               cierra el ícono como con «Salir» y espera a que termine (para un instalador)
     jellywheel autostart on|off   que el ícono arranque con la sesión (Windows y macOS)
     jellywheel selftest CARPETA   comprueba la instalación con un iPod de mentira (autoprueba.py)
+    jellywheel tour CARPETA       abre la ventana con datos inventados y comprueba que se ve (recorrido.py)
     jellywheel release-players    devuelve su configuración a los reproductores conectados (antes de desinstalar)
 
 Desde el código: python3 -m jellywheel <subcomando>.
@@ -95,6 +96,9 @@ def main(argv=None):
     if que == "selftest":
         from jellywheel import autoprueba
         return autoprueba.main(args)
+    if que == "tour":
+        from jellywheel import recorrido
+        return recorrido.main(args)
     if que == "autostart":
         return inicio(args)
     if que == "release-players":

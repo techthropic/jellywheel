@@ -30,7 +30,8 @@ a = Analysis(                                                     # noqa: F821
     [at("jellywheel", "__main__.py")],
     pathex=[ROOT, *VENDOR],
     # (each part is imported by name when it's asked for, and the tray icon picks its backend)
-    hiddenimports=["jellywheel.tray", "jellywheel.window", "jellywheel.autoprueba", "jellywheel.bandeja_pystray",
+    hiddenimports=["jellywheel.tray", "jellywheel.window", "jellywheel.autoprueba", "jellywheel.recorrido",
+                   "jellywheel.bandeja_pystray",
                    *collect_submodules("musicsync"), *collect_submodules("pygpod"),
                    "pystray._darwin" if MAC else "pystray._win32"],
     datas=[(at("data", "icons"), "data/icons"), (at("data", "players"), "data/players"),
