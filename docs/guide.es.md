@@ -241,12 +241,6 @@ Esto devuelve la lista de las canciones, no las canciones. Después, sincroniza 
 Pasa si oprimes reproducir justo después de que una sincronización quitó el episodio que estaba sonando: ProkBox5g todavía lo
 recuerda, pero el archivo ya no está. Reinicia el iPod (mantén oprimidos Menú y el botón central hasta que la pantalla se apague).
 
-### En un Mac, la ventana tarda mucho en aparecer
-
-Se vio en un Mac sin tarjeta gráfica, una máquina virtual: 20 segundos. Sal de Jellywheel y ábrelo desde la Terminal, para que
-dibuje sin la tarjeta: `GSK_RENDERER=cairo /Applications/Jellywheel.app/Contents/MacOS/Jellywheel`. Si es un Mac normal,
-[cuéntanos](https://github.com/techthropic/jellywheel/issues/new/choose).
-
 ### Reportar un problema
 
 Abre un [reporte](https://github.com/techthropic/jellywheel/issues/new/choose) y agrega el registro (**Registro**, en el

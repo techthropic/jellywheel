@@ -60,19 +60,15 @@ def main(exe, pictures=None):
             text = f.read()
         check(f"the {part} starts and stays up", up and "Traceback" not in text, f"exit {p.returncode}: {text}")
     run("quit", timeout=60)          # (the window starts a tray icon of its own)
-    # (a Mac without a graphics card needs 25 s for its first window. Without OpenGL it's another path, and a fast one)
-    for name, more in (("window", {}), ("window-cairo", {"GSK_RENDERER": "cairo"})) if sys.platform == "darwin" else (
-            ("window", {}),):
-        env.update(more)
-        folder = os.path.join(tmp, "tour-" + name)
-        code, out = run("tour", folder, timeout=300)
-        print(out)
-        check(f"every screen is drawn ({name})", code == 0, f"exit {code}")
-        if pictures and os.path.isdir(folder):
-            os.makedirs(os.path.join(pictures, name), exist_ok=True)
-            for f in os.listdir(folder):
-                if f.endswith((".png", ".json", ".txt")):
-                    shutil.copy(os.path.join(folder, f), os.path.join(pictures, name))
+    folder = os.path.join(tmp, "tour")
+    code, out = run("tour", folder, timeout=300)
+    print(out)
+    check("every screen is drawn", code == 0, f"exit {code}")
+    if pictures and os.path.isdir(folder):
+        os.makedirs(pictures, exist_ok=True)
+        for f in os.listdir(folder):
+            if f.endswith((".png", ".json", ".txt")):
+                shutil.copy(os.path.join(folder, f), pictures)
     print(json.dumps({"failed": failed}))
     return 1 if failed else 0
 

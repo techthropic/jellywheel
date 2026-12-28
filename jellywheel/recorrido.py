@@ -16,7 +16,7 @@ import sys
 import time
 
 CONGELADA = 3.0       # segundos sin atender a nadie, una vez abierta
-COLGADA = 120         # y con esto se corta (la primera ventana de un Mac sin tarjeta gráfica tarda unos 25)
+COLGADA = 120         # y con esto se corta (con OpenGL, la primera ventana de un Mac sin tarjeta gráfica tarda 28)
 CONTRASTE = 60        # de 255, entre lo más claro y lo más oscuro donde va un texto
 
 
@@ -86,13 +86,16 @@ class _Mac:
                 ancho / n.frame().size.width)
 
     def clic(self, sup, x, y):
-        """Un clic como los del mouse, por el camino de siempre: la cola de eventos de la aplicación."""
+        """Lleva el mouse hasta ahí y hace clic, por el camino de siempre: la cola de eventos de la aplicación. (GTK solo
+        acepta un clic donde antes vio llegar el mouse.) Da una pausa entre cada paso."""
         n = self.ventana(sup)
-        for tipo, presion in ((self.k.NSEventTypeLeftMouseDown, 1.0), (self.k.NSEventTypeLeftMouseUp, 0.0)):
+        for tipo, presion in ((self.k.NSEventTypeMouseMoved, 0.0), (self.k.NSEventTypeMouseMoved, 0.0),
+                              (self.k.NSEventTypeLeftMouseDown, 1.0), (self.k.NSEventTypeLeftMouseUp, 0.0)):
             f = self.k.NSEvent.mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure_  # noqa: E501
             self.k.NSApp.postEvent_atStart_(f(tipo, (x, n.frame().size.height - y), 0,
                                               self.k.NSProcessInfo.processInfo().systemUptime(), n.windowNumber(), None,
-                                              0, 1, presion), False)
+                                              0, 0 if tipo == self.k.NSEventTypeMouseMoved else 1, presion), False)
+            yield
 
 
 def main(args, romper=None):
@@ -263,11 +266,15 @@ def main(args, romper=None):
         if mac:
             o, (dx, dy) = menu.compute_bounds(v)[1], v.get_surface_transform()
             try:
-                mac.clic(v.get_surface(), o.get_x() + dx + o.get_width() / 2, o.get_y() + dy + o.get_height() / 2)
-                pausa(1)
+                for _paso in mac.clic(v.get_surface(), o.get_x() + dx + o.get_width() / 2,
+                                      o.get_y() + dy + o.get_height() / 2):
+                    pausa(.3)
+                pausa(.7)
                 informe["menu_opens_with_a_click"] = bool(menu.get_active())
             except Exception as e:  # noqa: BLE001
                 informe["menu_opens_with_a_click"] = f"{type(e).__name__}: {e}"
+            if informe["menu_opens_with_a_click"] is not True:
+                fallas.append("a click doesn't open the menu")
         menu.popup()
         pausa(.6)
         foto(menu.get_popover(), "7-menu", "Preferences", "Log")

@@ -14,7 +14,12 @@ import sys
 import threading
 import time
 
-import gi
+if sys.platform == "darwin":
+    # En un Mac, GTK dibuja con el OpenGL viejo de Apple. Donde no hay tarjeta gráfica (una máquina virtual), la primera
+    # ventana tardaba 28 s y luego se congelaba; con cairo, 0,4 s. Es también la única forma probada en macOS.
+    os.environ.setdefault("GSK_RENDERER", "cairo")
+
+import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
